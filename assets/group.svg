@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 190">
+  <defs><g id="body">
+    <ellipse cx="56" cy="150" rx="29" ry="3" fill="#d8d4c6" stroke="none"/>
+    <g fill="currentColor">
+      <!-- Short legs tuck behind the belly. -->
+      <path d="M42 125 Q40 132 40 141 Q36 148 43 149 Q51 151 52 144 L53 128 Z"/>
+      <path d="M61 128 L62 143 Q62 150 70 149 Q76 148 72 142 L71 126 Z"/>
+      <path d="M55 46 C77 45 88 61 89 82 C90 96 95 110 88 122 C82 133 70 136 55 136 C35 136 23 130 21 117 C19 106 23 94 23 83 C23 61 33 47 55 46 Z"/>
+      <!-- Open shoulder curves let the little arms flow into the silhouette. -->
+      <path d="M22 99 Q16 106 18 112 Q20 117 24 114 Q28 111 29 106"/>
+      <path d="M90 99 Q95 105 94 111 Q93 117 88 115 Q84 113 83 107"/>
+    </g>
+    <path d="M43 76v2m24-2v2"/>
+  </g></defs>
+  <!-- Fragment views isolate existing artwork for the curtain call. -->
+  <style>
+    #ground:target ~ .scene > g,
+    #yellow:target ~ .scene > :not(.yellow),
+    #green:target ~ .scene > :not(.green),
+    #red:target ~ .scene > :not(.red),
+    #blue:target ~ .scene > :not(.blue) { display: none; }
+  </style>
+  <view id="ground"/><view id="yellow"/><view id="green"/><view id="red"/><view id="blue"/>
+  <g class="scene" stroke="#3c3c34" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path stroke="#9f9d8e" stroke-width="1.5" d="M18 157q110-5 213-1m12 0q129-4 242 0m9 0 84 1"/>
+    <g class="yellow" transform="translate(33 5) rotate(-4 57 148)" color="#e4b575"><use href="#body"/><path fill="#849680" d="M36 64q-9-27 13-33 23-6 32 22l14 4q0 7-59 7z"/><path d="M49 87q6 8 13 0"/></g>
+    <g class="green" transform="translate(172 5) rotate(2 57 148)" color="#a6bbac"><use href="#body"/><path fill="#dcac87" d="M47 56l5-21 10 12 12-18 3 25z"/><path d="M50 88q6 4 12 0"/></g>
+    <g class="red" transform="translate(311 5) rotate(-2 57 148)" color="#ddb0a3"><use href="#body"/><path fill="#899ba9" d="M32 58q1-21 25-24t31 22z"/><path d="M58 34l4-8m-12 60q6 7 12 0"/></g>
+    <g class="blue" transform="translate(450 5) rotate(4 57 148)" color="#adbcca"><use href="#body"/><path fill="#dcbd77" d="M48 50q-24-24-13-28 12-5 22 20 4-28 17-24 13 6-12 34z"/><path d="M50 88q6 3 12 0"/></g>
+    <path stroke="#b09f72" d="m12 92 8 3m-3-15 7 6m545-14 6-7m0 18 9-3"/>
+  </g>
+</svg>
