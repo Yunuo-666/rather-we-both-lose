@@ -427,17 +427,13 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
   #about > button, #author-note > button { min-height:44px; }
 }
 
-/* Center the visible buttons as a group. Three buttons use equal outer tracks. */
+/* Center the visible buttons as a group at their natural widths. */
 .decision-actions {
   display: flex;
   justify-content: center;
   align-items: stretch;
   gap: clamp(6px, 2vw, 16px);
   margin-top: 10px;
-}
-.decision-actions:has(> button:not([hidden]) ~ button:not([hidden]) ~ button:not([hidden])) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 #game .decision-actions > button {
   min-width: 0;
@@ -446,13 +442,7 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
   padding-inline: clamp(8px, 1.6vw, 22px);
   overflow-wrap: anywhere;
 }
-.decision-actions > button:first-child { grid-column: 1; justify-self: end; }
-.decision-actions > button:nth-child(2) { grid-column: 2; }
-.decision-actions > button:last-child { grid-column: 3; justify-self: start; }
 .decision-actions:not(:has(> button:not([hidden]) ~ button:not([hidden]) ~ button:not([hidden]))) > button.secondary { order: -1; }
 @media (max-width: 540px) {
-  .decision-actions:has(> button:not([hidden]) ~ button:not([hidden]) ~ button:not([hidden])) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   #game .decision-actions > button { font-size: .95rem; min-height: 44px; letter-spacing: normal; }
 }
