@@ -130,7 +130,7 @@ button:disabled { opacity: .52; cursor: default; }
 #reset-dialog, #restart-dialog { width: min(28rem, calc(100% - 32px)); padding: 24px; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; }
 #reset-dialog::backdrop, #restart-dialog::backdrop { background: rgb(54 56 48 / 35%); }
 #reset-dialog h2, #restart-dialog h2 { font-size: 1.5rem; margin-top: 0; }
-#reset-dialog div, #restart-dialog div { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+#reset-dialog div, #restart-dialog div { margin-top: 20px; }
 #reset-dialog button, #restart-dialog button { padding: 10px 16px; }
 
 .penalty-controls input { min-height: 44px; }
@@ -435,7 +435,7 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
   gap: clamp(6px, 2vw, 16px);
   margin-top: 10px;
 }
-#game .decision-actions > button {
+:is(#game, #reset-dialog, #restart-dialog) .decision-actions > button {
   min-width: 0;
   max-width: 100%;
   margin: 0;
@@ -444,5 +444,5 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
 }
 .decision-actions:not(:has(> button:not([hidden]) ~ button:not([hidden]) ~ button:not([hidden]))) > button.secondary { order: -1; }
 @media (max-width: 540px) {
-  #game .decision-actions > button { font-size: .95rem; min-height: 44px; letter-spacing: normal; }
+  :is(#game, #reset-dialog, #restart-dialog) .decision-actions > button { font-size: .95rem; min-height: 44px; letter-spacing: normal; }
 }

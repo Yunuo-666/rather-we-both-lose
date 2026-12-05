@@ -22,9 +22,11 @@
   <div class="tag" data-i18n="tag">公共物品实验</div>
   <h2 tabindex="-1" data-i18n="welcome">欢迎来到公共物品实验。</h2>
   <img class="lineup" src="assets/group.svg" alt="四位实验成员" data-i18n-alt="crew">
-  <button data-action="choose" data-i18n="tutorial">开始教学实验</button>
-  <button id="resume-penalty" data-action="rules" hidden data-i18n="resume">进入惩罚实验</button>
-  <button class="secondary" data-screen="title" data-i18n="home">返回首页</button>
+  <div class="decision-actions">
+    <button id="resume-penalty" class="secondary" data-action="rules" hidden data-i18n="resume">进入惩罚实验</button>
+    <button data-action="choose" data-i18n="tutorial">开始教学实验</button>
+    <button class="secondary" data-screen="title" data-i18n="home">返回首页</button>
+  </div>
 </section>
 <section id="machine" class="experiment" hidden>
   <div class="tag" id="mode"></div>
@@ -66,10 +68,12 @@
   <p id="feedback" class="rule"></p>
   <details id="lesson-equation" hidden><summary data-i18n="lessonMath">查看我的结算公式</summary><p id="lesson-formula"></p></details>
   <p id="lesson-done" hidden data-i18n="complete">教学完成！现在开始六轮正式实验吧。</p>
-  <button id="retry" class="secondary" data-action="choose" data-i18n="retry">再试一次</button>
-  <button id="enter-formal" data-action="formal" disabled data-i18n="startA">进入正式实验 A 阶段</button>
-  <button id="advance" data-action="advance" hidden></button>
-  <button class="secondary" data-screen="title" data-i18n="home">返回首页</button>
+  <div class="decision-actions">
+    <button id="retry" class="secondary" data-action="choose" data-i18n="retry">再试一次</button>
+    <button id="enter-formal" data-action="formal" disabled data-i18n="startA">进入正式实验 A 阶段</button>
+    <button class="secondary" data-screen="title" data-i18n="home">返回首页</button>
+    <button id="advance" data-action="advance" hidden></button>
+  </div>
 </section>
 <section id="statistics" class="experiment" hidden>
   <div class="tag" data-i18n="journalTag">无惩罚实验 · 六轮记录</div>
@@ -80,8 +84,10 @@
   <p id="overall"></p>
   <div id="earnings" class="rule"></div>
   <p class="rule" id="stage-bridge"></p>
-  <button data-action="rules" data-i18n="continue">继续</button>
-  <button class="secondary" data-action="formal" data-i18n="restart">重新开始实验</button>
+  <div class="decision-actions">
+    <button class="secondary" data-action="formal" data-i18n="restart">重新开始实验</button>
+    <button data-action="rules" data-i18n="continue">继续</button>
+  </div>
 </section>
 <section id="transition" class="experiment" hidden>
   <div class="tag" data-i18n="penaltyStage">惩罚实验</div>
@@ -93,8 +99,10 @@
   <div id="practice-sliders" class="control penalty-controls"></div>
   <button class="secondary" id="practice-zero" data-i18n="noPoints">不惩罚任何人</button>
   <p id="practice-result" role="status"></p>
-  <button id="start-penalty" data-action="penalty" data-i18n="beginPenalty">明白了，开始新实验</button>
-  <button class="secondary" data-screen="title" data-i18n="home">返回首页</button>
+  <div class="decision-actions">
+    <button class="secondary" data-screen="title" data-i18n="home">返回首页</button>
+    <button id="start-penalty" data-action="penalty" data-i18n="beginPenalty">明白了，开始新实验</button>
+  </div>
 </section>
 <section id="allocate" class="experiment" hidden>
   <div id="allocation-label" class="tag"></div>
@@ -190,9 +198,9 @@
 要由普通人自己承担？</p>
     <p class="ending-signature" data-i18n="endingSignature">—— 与诺</p>
   </div>
-  <div class="ending-actions">
-    <button data-screen="title" data-i18n="home">返回首页</button>
+  <div class="ending-actions decision-actions">
     <button class="secondary" id="review-report" data-i18n="endingReport">完整实验报告</button>
+    <button data-screen="title" data-i18n="home">返回首页</button>
   </div>
   <div class="ending-reading">
     <button class="research-link" data-ending="author-note" data-i18n="afterwordHeading">作者后记</button>
@@ -315,7 +323,7 @@
 <dialog id="restart-dialog" aria-labelledby="restart-title" aria-describedby="restart-description">
   <h2 id="restart-title" data-i18n="restart">重新开始实验</h2>
   <p id="restart-description" data-i18n="restartPrompt">重新开始两场实验？上次完成的报告仍可查看。</p>
-  <form method="dialog"><div>
+  <form method="dialog"><div class="decision-actions">
     <button value="cancel" class="secondary" autofocus data-i18n="cancel">取消</button>
     <button value="restart" data-i18n="restart">重新开始实验</button>
   </div></form>
@@ -324,6 +332,6 @@
   <h2 id="reset-title" data-i18n="resetTitle">确定清除所有游戏数据吗？</h2>
   <p id="reset-description" data-i18n="resetHelp">此操作将清除已保存的实验进度、历史报告、教学和练习记录，以及当前标签页的草稿和报告查看位置。语言、音乐和音效设置会保留。清除后无法恢复。</p>
   <p id="reset-error" role="alert" hidden></p>
-  <div><button id="cancel-reset" class="secondary" autofocus data-i18n="cancel">取消</button>
+  <div class="decision-actions"><button id="cancel-reset" class="secondary" autofocus data-i18n="cancel">取消</button>
   <button id="confirm-reset" data-i18n="clear">确认清除</button></div>
 </dialog></body></html>
