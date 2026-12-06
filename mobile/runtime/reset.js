@@ -141,7 +141,8 @@ async function initializeGame() {
       try { await loadGameReport(savedState.latest); }
       catch { showReportError(); }
     }
-    if (!await restoreEndingView()) {
+    // Mobile starts on the HTML home screen; save data still populates its entries.
+    if (storagePrefix !== 'doubleLoss.mobile.' && !await restoreEndingView()) {
       if (!restoreTutorialResult() && savedState.active) await renderSavedGame();
     }
     if (storageFailed) return;

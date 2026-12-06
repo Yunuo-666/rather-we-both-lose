@@ -36,6 +36,11 @@ async function selectReport(id) {
 }
 
 
+function canResumeExperiment(run) {
+  return Boolean(run && run.checkpoint !== 'ending' &&
+    (storagePrefix !== 'doubleLoss.mobile.' || run.bRounds.length < roundLimit));
+}
+
 function syncHomeStart() {
   const unavailable = !gameInitialized || storageFailed;
   const active = savedState?.active;
@@ -43,7 +48,7 @@ function syncHomeStart() {
   homeCrew.hidden = !active;
   byId('title').querySelector('img.group').hidden = Boolean(active);
   if (active) renderOrderedCrew(homeCrew, active.roster ?? legacyRoster);
-  const unfinished = Boolean(active && active.checkpoint !== 'ending');
+  const unfinished = canResumeExperiment(active);
   const eligible = tutorialCompleted || Boolean(savedState?.latest);
   const start = byId('home-teaching');
   start.classList.toggle('secondary', unfinished || eligible);
@@ -115,7 +120,7 @@ async function renderSaves() {
     if (!savesDialog.open || version !== saveReadVersion) return;
     const rows = [heading('savesActive')];
     const active = state.active;
-    if(active && active.checkpoint!=='ending' && active.bRounds.length<6){
+    if (canResumeExperiment(active) && active.bRounds.length < roundLimit) {
       const card = document.createElement('div');card.className='active-save';
       renderSaveProgress(card,active);
       const resume = document.createElement('button');resume.append(localText(msg('continueSave')));

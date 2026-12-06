@@ -327,7 +327,7 @@ game.addEventListener('click', async (event) => {
       if (!gameInitialized || storageFailed || !savedState ||
           (!tutorialCompleted && !savedState.active && !savedState.latest)) return;
       const expected = savedState;
-      if (expected.active && expected.active.checkpoint !== 'ending' && !await askToReplace('home')) return;
+      if (canResumeExperiment(expected.active) && !await askToReplace('home')) return;
       if (expected === savedState && !byId('title').hidden) showRolePicker(true);
       break;
     }
@@ -349,7 +349,7 @@ game.addEventListener('click', async (event) => {
       break;
     }
     case 'resume-game':
-      if (!button.disabled && gameInitialized && !storageFailed && savedState?.active && savedState.active.checkpoint !== 'ending') {
+      if (!button.disabled && gameInitialized && !storageFailed && canResumeExperiment(savedState?.active)) {
         clearEndingView();
         await renderSavedGame();
       }
@@ -359,7 +359,7 @@ game.addEventListener('click', async (event) => {
       if (button.id === 'enter-formal' && !tutorialCompleted) return;
       if (button.id === 'enter-formal') {
         const expected = savedState;
-        if (expected.active && expected.active.checkpoint !== 'ending') {
+        if (canResumeExperiment(expected.active)) {
           const action = await askAfterTeaching();
           if (savedState !== expected || byId('result').hidden || action === 'cancel') return;
           if (action === 'continue') {
