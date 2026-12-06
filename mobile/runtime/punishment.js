@@ -52,7 +52,11 @@ function table(id, caption, headers, rows) {
   const body = node.createTBody();
   rows.forEach(values => {
     const row = body.insertRow();
-    values.forEach(value => row.insertCell().append(localText(value)));
+    values.forEach((value, index) => {
+      const cell = row.insertCell();
+      if (storagePrefix === 'doubleLoss.mobile.' && index > 0 && /^[-−]\d/.test(String(value))) cell.className = 'numeric-loss';
+      cell.append(localText(value));
+    });
   });
   byId(id).replaceChildren(node);
 }
@@ -60,6 +64,8 @@ function table(id, caption, headers, rows) {
 function memberTable(id, caption, metrics) {
   table(id, caption, [msg('metric'), ...displayNames()], metrics.map(([name, values]) =>
     [name, ...displayOrder().map(i => values[i].toFixed(1))]));
+  if (storagePrefix === 'doubleLoss.mobile.' && metrics.at(-1)?.[0]?.key === 'finalEarnings')
+    byId(id).querySelector('tbody tr:last-child')?.classList.add('final-metric');
 }
 
 function widestRound(rounds) {
@@ -129,10 +135,18 @@ function penaltyPreviewCards(container, round) {
     const arrow = document.createElement('span');
     const current = document.createElement('strong');
     const account = document.createElement('div');
-    arrow.textContent = ' → ';
+    arrow.textContent = storagePrefix === 'doubleLoss.mobile.' ? '→' : ' → ';
     account.className = 'preview-account';
-    original.append(displayAmount(round.balances[id]));
-    account.append(original,arrow,current);
+    if (storagePrefix === 'doubleLoss.mobile.') {
+      original.textContent = format(round.balances[id]);
+      const changed = document.createElement('span');
+      changed.className = 'preview-changed';
+      changed.append(arrow, current);
+      account.append(original, changed);
+    } else {
+      original.append(displayAmount(round.balances[id]));
+      account.append(original, arrow, current);
+    }
     const loss = document.createElement('b');
     loss.className = 'preview-loss';
     const bar = document.createElement('div');
@@ -156,7 +170,7 @@ function showPenaltyPreview(cards, row) {
     const lost = id === playerIndex ? cost : 3 * row[id];
     const changed = lost !== (view.previous ?? 0);
     view.original.hidden = view.arrow.hidden = lost === 0;
-    view.current.replaceChildren(displayAmount(base - lost));
+    view.current.replaceChildren(displayAmount(base - lost, true));
     view.loss.replaceChildren(localText(msg(lost ? 'penaltyHit' : 'amount', lost)));
     view.loss.classList.toggle('has-loss',lost > 0);
     view.bar.style.setProperty('--remaining',100 * Math.max(0,base - lost) / (base || 1) + '%');
@@ -216,6 +230,20 @@ async function submitPenalty() {
   if (hasDeduction) byId('penalty-lineup').classList.add('show-deduction');
 }
 
+function renderMobileEquation(id, terms, operator) {
+  const equation = byId(id);
+  equation.classList.add('mobile-equation');
+  const parts = terms.flatMap(([label, value], index) => {
+    const last = index === terms.length - 1;
+    const term = document.createElement('span');
+    term.className = last ? 'term equals-term' : 'term';
+    const amount = document.createElement('b');
+    amount.append(displayAmount(value));
+    term.append(localText(msg(label)), amount);
+    return index && !last ? [document.createTextNode(operator), term] : [term];
+  });
+  equation.replaceChildren(...parts);
+}
 function renderPenaltyResult(settled) {
   const { baseIncome, cost, loss, balances } = settled;
   coreBalance('penalty-balance', balances[playerIndex]);
@@ -224,6 +252,10 @@ function renderPenaltyResult(settled) {
   byId('penalty-lineup').classList.remove('show-deduction');
   const spent = sum(cost), lost = sum(loss);
   byId('table-penalty').replaceChildren(localText(msg('tablePenaltyMath', spent, lost, spent + lost)));
+  if (storagePrefix === 'doubleLoss.mobile.') {
+    renderMobileEquation('penalty-equation', [['penaltyBaseTerm', baseIncome[playerIndex]], ['penaltySpendTerm', cost[playerIndex]], ['penaltyLossTerm', loss[playerIndex]], ['penaltyFinalTerm', balances[playerIndex]]], '−');
+    renderMobileEquation('table-penalty', [['penaltySpendTerm', spent], ['penaltyLossTerm', lost], ['penaltyTableTerm', spent + lost]], '+');
+  }
   const details = byId('penalty-details');
   if (details.open) details.close();
   const cumulative = cumulativeHoldings(session.rounds);
@@ -356,6 +388,7 @@ function coreLineup(container, round, balanceLabel) {
     
     const card = document.createElement('div');
     card.dataset.slot = id;
+    if (storagePrefix === 'doubleLoss.mobile.') card.style.setProperty('--role-ink', roundPalette[roster[id]]);
     if (id === playerIndex) card.className = 'mine';
     const name = document.createElement('strong');
     name.append(localText(formalNames[id]));

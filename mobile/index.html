@@ -137,7 +137,7 @@
     <span><i></i></span><b>→</b><span><i></i><i></i><i></i></span>
   </div>
   <p class="punishment-rule" data-i18n="shortPenaltyRule">你付 1 枚，对方损失 3 枚。</p>
-  <p class="punishment-limit" data-i18n="penaltyRange">每人可分配 0–10 点，可以惩罚一人、多人或无人。</p>
+  <p class="punishment-limit" data-i18n="penaltyRange">你可以对每位其他参与者分别施加 0–10 点惩罚，也可以不惩罚任何人。</p>
   <div id="practice-preview" class="round-lineup"></div>
   <div id="practice-sliders" class="control penalty-controls"></div>
   <p id="practice-result" class="punishment-cost" role="status"></p>
@@ -152,7 +152,7 @@
   <h2 tabindex="-1" data-i18n="allocate">如何分配惩罚点？</h2>
   <p data-i18n="beforePenalty">下方是惩罚前的基础分配。确认后，四人的惩罚决定同时公开。</p>
   <p class="punishment-rule" data-i18n="shortPenaltyRule">你付 1 枚，对方损失 3 枚。</p>
-  <p class="punishment-limit" data-i18n="penaltyRange">每人可分配 0–10 点，可以惩罚一人、多人或无人。</p>
+  <p class="punishment-limit" data-i18n="penaltyRange">你可以对每位其他参与者分别施加 0–10 点惩罚，也可以不惩罚任何人。</p>
   <div id="base-record" class="round-lineup"></div>
   <div class="control penalty-controls" id="sliders"></div>
   <p id="cost-preview" class="punishment-cost" role="status"></p>
@@ -181,7 +181,7 @@
   <div class="lineup ordered-crew" data-crew-expression="flat" aria-hidden="true"></div>
   <div class="thought-lines">
     <p data-i18n="resistanceFirst">你可以选择拒绝不公平。</p>
-    <p data-i18n="resistanceSecond">但在这里，让他人为自己的行为付出代价，也意味着你必须付出代价。</p>
+    <p><span data-i18n="resistanceLead">但在这里，让他人为自己的行为</span><wbr><span class="semantic-run" data-i18n="resistanceCost">付出代价，</span><wbr><span data-i18n="resistanceLink">也意味着你必须</span><wbr><span class="semantic-run" data-i18n="resistanceOwnCost">付出代价。</span></p>
     <p data-i18n="resistanceQuestion">为什么规则是这样的？</p>
   </div>
   <button data-action="show-outcome" data-i18n="continue">继续</button>
@@ -226,7 +226,7 @@
   <details id="actual-decisions"><summary data-i18n="simulationActual">查看本轮真实决定</summary><div id="actual-inputs"></div><div id="actual-points"></div></details>
 </section>
 <section id="reflection" class="experiment afterword" hidden>
-  <h2 tabindex="-1" data-i18n="reflect">如果再来一次，你会改变自己的选择吗？</h2>
+  <h2 tabindex="-1"><span data-i18n="reflectLead">如果再来一次，</span><wbr><span data-i18n="reflectTail">你会改变自己的选择吗？</span></h2>
   <div class="answers" role="group" aria-label="你的想法" data-i18n-aria-label="thoughts">
     <button class="secondary" data-answer="change" data-i18n="change">会，我想尝试不同的策略。</button>
     <button class="secondary" data-answer="keep" data-i18n="keep">不会，我仍然坚持原来的选择。</button>

@@ -3,8 +3,13 @@ const roundPalette = ['#a46f27', '#527658', '#a34e45', '#436b89'];
 function cumulativeHoldings(rounds) {
   return allIds.map(id => rounds.reduce((total, round) => total + round.balances[id], 0));
 }
-function displayAmount(value) {
-  return localText(msg('amount', format(value)));
+function displayAmount(value, compact = false) {
+  const text = localText(msg(compact && storagePrefix === 'doubleLoss.mobile.' ? 'compactAmount' : 'amount', format(value)));
+  if (storagePrefix !== 'doubleLoss.mobile.') return text;
+  const amount = document.createElement('span');
+  amount.className = 'coin-amount';
+  amount.append(text);
+  return amount;
 }
 function roundValue(label, value) {
   const row = document.createElement('div');
@@ -88,6 +93,10 @@ function openRoundJournal() {
   const averages = summarizeRounds(baseline).averageInputs;
   byId('averages').replaceChildren(...displayOrder().map(id => {
     const row = document.createElement('div');
+    if (storagePrefix === 'doubleLoss.mobile.') {
+      row.style.setProperty('--role-ink', roundPalette[roster[id]]);
+      row.style.setProperty('--role-paper', ['#f6e8cf', '#e4eddf', '#f2dfda', '#e1eaf0'][roster[id]]);
+    }
     row.append(localText(formalNames[id]), roundValue('contrib', averages[id]));
     return row;
   }));
@@ -124,11 +133,14 @@ function renderRoundJournal() {
     svg.append(label);
   }
   svg.append(chartNode('line',{x1:x(journalRound),x2:x(journalRound),y1:12,y2:120,stroke:'#8e9c80','stroke-dasharray':'3 3'}));
-  for (const id of displayOrder()) {
+  const mobile = storagePrefix === 'doubleLoss.mobile.';
+  const drawOrder = displayOrder();
+  if (mobile) drawOrder.push(drawOrder.shift());
+  for (const id of drawOrder) {
     const ink = roundPalette[roster[id]];
-    svg.append(chartNode('polyline',{points:rounds.map((r,i)=>x(i)+','+y(r[id])).join(' '),fill:'none',stroke:ink,'stroke-width':2}));
+    svg.append(chartNode('polyline',{points:rounds.map((r,i)=>x(i)+','+y(r[id])).join(' '),fill:'none',stroke:ink,'stroke-width':2,...(mobile && id === playerIndex ? {'stroke-dasharray':'5 3'} : {})}));
     for (const [i, round] of rounds.entries())
-      svg.append(chartNode('circle',{cx:x(i),cy:y(round[id]),r:i===journalRound?5:2.5,fill:ink}));
+      svg.append(chartNode('circle',{cx:x(i),cy:y(round[id]),r:i===journalRound?5:2.5,fill:ink,...(mobile && id === playerIndex ? {stroke:'#faf8ef','stroke-width':1} : {})}));
   }
   byId('chart').replaceChildren(svg);
   byId('journal-values').replaceChildren(...displayOrder().map(id => {
