@@ -66,6 +66,7 @@ function showScreen(id) {
   for (const screen of game.children) screen.hidden = screen !== next;
   const heading = next.querySelector('h1, h2');
   if (storagePrefix === 'doubleLoss.mobile.') {
+    if (id !== 'title') byId('fullscreen-tip').hidden = true;
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   } else heading.focus();
@@ -74,8 +75,22 @@ function showScreen(id) {
 const fullscreenToggle = byId('fullscreen-toggle');
 if (fullscreenToggle && document.fullscreenEnabled &&
     document.documentElement.requestFullscreen && document.exitFullscreen) {
+  const tip = byId('fullscreen-tip');
+  const tipKey = storageKey('fullscreenTipSeen');
+  const hideTip = () => {
+    tip.hidden = true;
+    try { localStorage.setItem(tipKey, '1'); } catch { /* Keep the dismissal for this visit. */ }
+  };
+  let seen = false;
+  try { seen = localStorage.getItem(tipKey) === '1'; } catch { /* Show for this visit. */ }
+  if (!seen && !byId('title').hidden) {
+    tip.hidden = false;
+    try { localStorage.setItem(tipKey, '1'); } catch { /* The visible control still dismisses it. */ }
+  }
+  byId('dismiss-fullscreen-tip').addEventListener('click', hideTip);
   const syncFullscreen = () => {
     const active = Boolean(document.fullscreenElement);
+    if (active) hideTip();
     fullscreenToggle.setAttribute('aria-pressed', String(active));
     localAttribute(fullscreenToggle, 'aria-label', msg(active ? 'exitFullscreen' : 'enterFullscreen'));
   };
@@ -167,6 +182,18 @@ async function playMachine(amount, committedRound) {
     release = resolve;
     timer = setTimeout(resolve, ms);
   });
+  if (storagePrefix === 'doubleLoss.mobile.') {
+    const labels = byId('machine-position');
+    labels.style.setProperty('--player-ink', roundPalette[roster[playerIndex]]);
+    const names = displayOrder().slice(1).map(id => {
+      const name = document.createElement('span');
+      name.className = 'machine-name';
+      name.style.setProperty('--role-ink', roundPalette[roster[id]]);
+      name.append(localText(formalNames[id]));
+      return name;
+    });
+    labels.replaceChildren(byId('machine-you'), ...names);
+  }
   showScreen('machine');
   try {
     status.replaceChildren(localText(msg('collect')));

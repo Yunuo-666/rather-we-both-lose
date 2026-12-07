@@ -128,6 +128,34 @@
     volume.oninput = update;
     render();
   }
+  const textSettings = document.getElementById('text-settings');
+  if (textSettings) {
+    const options = [...textSettings.querySelectorAll('input')];
+    const textSizeKey = storageKey('textSize');
+    function setTextSize(value, persist = true) {
+      const size = options.some(option => option.value === value) ? value : '100';
+      const root = document.documentElement;
+      root.dataset.textSize = size;
+      root.style.setProperty('--text-size', size + '%');
+      root.style.setProperty('--type-scale', Number(size) / 100);
+      for (const option of options) option.checked = option.value === size;
+      if (persist) {
+        try { localStorage.setItem(textSizeKey, size); } catch { /* Keep the current size. */ }
+      }
+    }
+    let savedSize;
+    try { savedSize = localStorage.getItem(textSizeKey); } catch { /* Use the default. */ }
+    setTextSize(savedSize, false);
+    textSettings.addEventListener('change', event => setTextSize(event.target.value));
+    document.getElementById('audio-default').addEventListener('click', () => setTextSize('100'));
+    for (const button of document.querySelectorAll('[data-open-text-settings]')) {
+      button.addEventListener('click', () => {
+        toggle.click();
+        textSettings.querySelector(':checked')?.focus({ preventScroll: true });
+      });
+    }
+  }
+
   document.getElementById('audio-default').onclick = () => {
     Object.assign(settings,defaults);
     refreshControls.forEach(render => render());

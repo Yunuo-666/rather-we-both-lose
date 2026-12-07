@@ -234,7 +234,7 @@ for (const section of document.querySelectorAll('[data-author-contact]')) {
   }
   section.append(status);
 }
-for (const group of document.querySelectorAll('.reading-tools')) {
+for (const group of document.querySelectorAll('.reading-tools:has([data-reading-size])')) {
   const page = group.closest('section');
   const buttons = [...group.querySelectorAll('button')];
   for (const button of buttons) button.addEventListener('click', () => {

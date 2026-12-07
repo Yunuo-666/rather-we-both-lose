@@ -15,7 +15,7 @@ function roundValue(label, value, { unit = true } = {}) {
   const row = document.createElement('div');
   const name = document.createElement('small');
   const amount = document.createElement('b');
-  name.append(localText(msg(label)));
+  name.append(localText(msg(label === 'contrib' && storagePrefix === 'doubleLoss.mobile.' ? 'cardInput' : label)));
   amount.append(unit ? displayAmount(value) : format(value));
   row.append(name, amount);
   return row;

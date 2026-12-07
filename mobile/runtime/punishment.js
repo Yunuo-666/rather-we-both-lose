@@ -63,7 +63,8 @@ function table(id, caption, headers, rows) {
 
 function memberTable(id, caption, metrics) {
   table(id, caption, [msg('metric'), ...displayNames()], metrics.map(([name, values]) =>
-    [name, ...displayOrder().map(i => values[i].toFixed(1))]));
+    [storagePrefix === 'doubleLoss.mobile.' && name.key === 'contrib' ? msg('cardInput') : name,
+      ...displayOrder().map(i => values[i].toFixed(1))]));
   const lastMetric = metrics.at(-1)?.[0]?.key;
   if (storagePrefix === 'doubleLoss.mobile.' && ['finalEarnings', 'penaltyFinalHolding'].includes(lastMetric))
     byId(id).querySelector('tbody tr:last-child')?.classList.add('final-metric');
