@@ -15,13 +15,29 @@ const simulation = allocationControls('simulation-sliders', row => {
     const delta = Number((simulated.balances[id] - actualRound.balances[id]).toFixed(1));
     const change = document.createElement('strong');
     change.className = delta < 0 ? 'simulation-loss' : 'simulation-gain';
+    if (storagePrefix === 'doubleLoss.mobile.') {
+      const label = document.createElement('small');
+      const signed = delta < 0 ? '−' + format(-delta) : (delta > 0 ? '+' : '') + format(delta);
+      label.append(localText(msg('delta')));
+      change.classList.add('simulation-delta');
+      if (!delta) change.classList.remove('simulation-gain');
+      change.append(label, signed);
+      const input = roundValue('cardInput', actualRound.contributions[id], { unit: false });
+      const actual = roundValue('simulationActualHolding', actualRound.balances[id], { unit: false });
+      const modeled = roundValue('simulationModeledHolding', simulated.balances[id], { unit: false });
+      input.className = 'simulation-input';
+      actual.className = 'simulation-actual';
+      modeled.className = 'simulation-modeled';
+      return [input, actual, modeled, change];
+    }
     change.append(localText(msg('caption',msg('delta'),(delta>0?'+':'')+format(delta))));
     return [roundValue('contrib',actualRound.contributions[id]),roundValue('base',actualRound.baseIncome[id]),
       roundValue('simulated',simulated.balances[id]),change];
   });
   const original = sum(actualRound.balances), revised = sum(simulated.balances);
+  const holdingsLabel = storagePrefix === 'doubleLoss.mobile.' ? 'simulationTableHoldings' : 'simulationHoldings';
   byId('simulation-total').replaceChildren(localText(msg('simulationSpending',actualRound.cost[playerIndex],simulated.cost[playerIndex])),
-    document.createElement('br'),localText(msg('simulationHoldings',format(original),format(revised))));
+    document.createElement('br'),localText(msg(holdingsLabel, format(original), format(revised))));
   table('actual-points', msg('matrixTitle'), [msg('giverArrow'), ...displayNames()],
     displayOrder().map(i => [formalNames[i], ...displayOrder().map(j => {
       if (i === j) return '—';
@@ -75,6 +91,11 @@ function renderOutcome() {
   const breakdown = document.createElement('p');
   breakdown.append(localText(msg('tablePenaltyMath',spending,loss,total)));
   byId('outcome-penalty').replaceChildren(bar,breakdown);
+  if (storagePrefix === 'doubleLoss.mobile.') {
+    breakdown.id = 'outcome-penalty-equation';
+    renderMobileEquation(breakdown.id, [['penaltySpendTerm', spending],
+      ['penaltyLossTerm', loss], ['penaltyTableTerm', total]], '+');
+  }
   const delta = second.overallAverage - first.overallAverage;
   const input = delta === 0 ? msg('flatInput') : msg(delta > 0 ? 'moreInput' : 'lessInput', Math.abs(delta).toFixed(2));
   byId('outcome-summary').replaceChildren(localText(msg('outcomeSummary', input, difference(first.groupProfit, second.groupProfit))));

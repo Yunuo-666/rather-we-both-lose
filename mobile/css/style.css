@@ -792,9 +792,6 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
     :is(#open-settlement,#open-penalty-details) {
       width: auto; min-height: 44px; padding: 5px 10px; font-size: .88rem; box-shadow: none;
     }
-    .preview-account { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 .1em; min-height: 2.8em; line-height: 1.3; font-size: .84em; }
-    .preview-account :is(s,strong,span) { white-space: nowrap; }
-    .preview-account [hidden] { display: none; }
     .mobile-equation { gap: 5px 7px; }
   }
 }
@@ -815,4 +812,257 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
   @media (max-width: 600px) {
     #reflection:lang(zh) h2 { line-height: 1.35; }
   }
+}
+
+/* Second mobile playtest. The shared desktop entry does not use these overrides. */
+@scope (html:has(meta[name="doubleloss-storage"][content="mobile"])) {
+  #game:has(#machine:not([hidden])) { padding-block: 12px; }
+  #machine { max-width: 540px; }
+  #machine h2 { margin-block: 8px 2px; }
+  #machine-crew { margin-top: 0; }
+  #machine-position { font-size: .9rem; line-height: 1.15; }
+  #machine .tracks { height: 45px; }
+  #machine .vault { width: clamp(166px, 55%, 230px); min-height: 82px; }
+  #machine .vault span { font-size: 1.55rem; font-weight: bold; }
+  #machine #status { min-height: 2.55em; margin-block: 8px 3px; line-height: 1.35; text-wrap: pretty; }
+  #machine #skip-animation { margin-block: 0; }
+
+  #intro #roles { grid-auto-rows: 1fr; gap: 16px; margin-block: 14px 20px; }
+  #intro #roles button { position: relative; grid-template-rows: auto auto; gap: 5px; padding-block: 9px 13px; line-height: 1.25; }
+  #intro .role-portrait { width: min(100%, 104px); height: 103px; aspect-ratio: auto; margin: 0; }
+  #intro .role-portrait img { top: -12px; }
+  #intro #roles button strong { position: absolute; top: 8px; inset-inline-end: 9px; }
+  #intro .decision-actions { display: grid; grid-template-columns: 1fr 1.35fr; max-width: 440px; margin-inline: auto; }
+  :is(#result,#reveal) .decision-actions > button { min-width: min(26%, 9rem); }
+
+  .punishment-rule > span { display: inline-block; white-space: nowrap; }
+  :is(#transition,#allocate,#reveal,#closing,#simulation) > p { text-wrap: pretty; }
+  :is(#cost-preview,#practice-result) > span { display: block; line-height: 1.4; }
+  :is(#practice-preview,#base-record) > div { padding-block: 3px; }
+  :is(#transition,#allocate,#simulation) .card-coin-unit { margin-block: 4px 0; font-size: .86rem; line-height: 1.35; }
+  :is(#practice-preview,#base-record) .preview-account { margin-block: 5px 2px; line-height: 1.12; }
+  .preview-account small { color: var(--muted); font-size: .87rem; }
+  .preview-account strong { display: block; font-size: 1.27rem; font-weight: 800; }
+  .preview-account strong.numeric-loss { color: #8e4035; }
+  .preview-account :is(small,strong) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .preview-input { margin-block-start: 3px; }
+  .core-portrait .preview-coin { top: 44%; left: calc(50% - 6px); }
+  @media (max-width: 360px) {
+    :is(#practice-preview,#base-record):lang(en) { column-gap: 8px; }
+    :is(#practice-preview,#base-record):lang(en) .preview-original-value { display: block; }
+  }
+  :is(#practice-preview,#base-record) .preview-bar { margin-block: 3px; }
+  :is(#practice-preview,#base-record) .preview-loss { font-size: 1em; white-space: nowrap; line-height: 1.3; }
+
+  .punishment-preview .penalty-controls { display: block; }
+  .punishment-preview .penalty-field { grid-template-columns: 2.25rem 2.4rem minmax(0, 1fr); }
+  .punishment-preview:lang(en) .penalty-field {
+    grid-template-columns: 3.7rem minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    column-gap: 8px;
+    row-gap: 0;
+    text-align: start;
+  }
+  .penalty-field:lang(en) > b { grid-area: 1 / 1; align-self: end; line-height: 1.2; }
+  .penalty-field:lang(en) > span { grid-area: 2 / 1; align-self: start; line-height: 1.2; }
+  .penalty-field:lang(en) .penalty-range { grid-area: 1 / 2 / span 2; }
+  .penalty-field > span { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .9rem; }
+  .penalty-range button { flex: 0 0 44px; }
+
+  #penalty-equation .term { text-wrap: balance; }
+  #simulation:lang(zh) h2 span { display: block; white-space: nowrap; }
+  #simulation h2 { text-wrap: balance; }
+  #simulation-results .simulation-delta { display: block; white-space: nowrap; color: var(--ink); }
+  #simulation-results .simulation-gain { color: #536350; }
+  #simulation-results .simulation-loss { color: #8b5140; }
+  #simulation-results > div { font-variant-numeric: tabular-nums; }
+  #simulation-results .simulation-input { display: flex; align-items: baseline; justify-content: center; gap: .3em; margin-block: 3px 5px; }
+  #simulation-results :is(.simulation-input,.simulation-actual) { color: var(--muted); }
+  #simulation-results .simulation-actual b { font-size: .97rem; }
+  #simulation-results .simulation-modeled { display: flex; flex-direction: column; align-items: center; margin-block: 1px 4px; }
+  #simulation-results .simulation-modeled::before { content: "↓" / ""; color: var(--muted); line-height: 1.1; }
+  #simulation-results .simulation-modeled b { order: 1; font-size: 1.25rem; line-height: 1.15; font-weight: 800; }
+  #simulation-results .simulation-modeled small { order: 2; }
+  #simulation-results .simulation-delta { font-size: 1.02rem; border-top: 1px solid var(--line); padding-top: 3px; }
+  #simulation-results .simulation-delta small { color: var(--muted); }
+  #simulation-difference { margin-block: 4px 8px; font-size: .88rem; }
+  #simulation .decision-actions { display: grid; grid-template-columns: 1fr 1.12fr 1fr; max-width: 620px; margin-inline: auto; }
+  #simulation .decision-actions > button { overflow-wrap: normal; padding-inline: 4px; }
+  #simulation:lang(en) .decision-actions > button { text-wrap: balance; letter-spacing: normal; line-height: 1.2; }
+  #simulation:lang(zh) .decision-actions > button { font-size: clamp(.85rem, 3.65vw, 1rem); white-space: nowrap; letter-spacing: normal; }
+  #simulation-total { text-wrap: pretty; }
+
+  .holding-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; font-size: .82rem; line-height: 1.35; color: var(--muted); }
+  #result:not(.teaching-result) .holding-legend,
+  :scope:has(#result:not(.teaching-result)) #settlement-dialog .holding-legend {
+    gap: 4px 16px;
+    margin-block: 7px 9px;
+    font-size: .95rem;
+    color: var(--ink);
+    --legend-marker: .92em;
+  }
+  .holding-legend small { flex-basis: 100%; font-size: inherit; }
+  .holding-legend span::before { content: ""; display: inline-block; width: var(--legend-marker, .7em); height: var(--legend-marker, .7em); margin-inline-end: .35em; border: 1px solid var(--ink); border-radius: 50%; background: var(--gold); }
+  .holding-legend .returned::before { background: #9caf9e; }
+
+  @media (max-width: 360px) {
+    #simulation:lang(zh) h2 { font-size: clamp(1.17rem, 6.1vw, 1.45rem); letter-spacing: normal; }
+  }
+}
+
+/* Third mobile playtest: safe-area controls, stable actions and report disclosures. */
+@scope (html:has(meta[name="doubleloss-storage"][content="mobile"])) {
+  :scope { scrollbar-gutter: stable; }
+  :scope:fullscreen { overflow: auto; background: var(--paper); }
+  :scope:has(dialog[open]) { overflow: hidden; overscroll-behavior: none; }
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  header { gap: 0; }
+  header > b { gap: 5px; line-height: 1.16; letter-spacing: .03em; }
+  #fullscreen-toggle:not([hidden]) {
+    display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
+    padding: 0; border: 0; box-shadow: none; background: transparent; color: var(--muted);
+  }
+  #fullscreen-toggle[aria-pressed="true"] { background: #e3e9d9; }
+  #fullscreen-toggle[aria-pressed="true"] .enter-fullscreen,
+  #fullscreen-toggle[aria-pressed="false"] .exit-fullscreen { display: none; }
+  @media (max-width: 480px) {
+    header { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+    header > span { grid-column: 1 / -1; grid-row: 2; }
+    #audio-toggle { grid-row: 1; }
+    #fullscreen-toggle { grid-column: 3; grid-row: 1; }
+    .language-switch { grid-column: 4; grid-row: 1; }
+  }
+
+  @media (max-width: 360px) {
+    header > b { grid-column: 1 / 3; }
+    header > span { grid-column: 3 / 5; grid-row: 1; justify-self: end; text-align: end; }
+    :is(#audio-toggle,#fullscreen-toggle,.language-switch) { grid-row: 2; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #machine .collect .tracks i { animation: mobile-deposit .85s ease-in both; }
+    #machine .grow .vault { animation: mobile-vault-growth .48s ease-in-out 2; }
+    #machine .grow .vault span { animation: mobile-multiplier .96s ease-in-out both; }
+    #machine .distribute .tracks i { animation: mobile-return .85s ease-out both; }
+    .thought-lines p { animation: curtain-fade .51s ease-out both; }
+    .thought-lines p:first-child { animation-delay: .06s; }
+    #final-title:not(.ending-read) :is(.ending-actions,.ending-reading) {
+      animation: mobile-ending-links .28s ease-out 1.54s both;
+    }
+  }
+
+  :is(#cost-preview,#practice-result) { overflow-anchor: none; }
+  :is(#cost-preview,#practice-result) > span > span { display: inline-block; }
+  :is(#cost-preview,#practice-result) > span:last-child { min-height: 1.4em; }
+  :lang(en) :is(#cost-preview,#practice-result) > span:last-child { min-height: 2.8em; }
+  @media (max-width: 360px) {
+    :is(#cost-preview,#practice-result) > span:last-child { min-height: 2.8em; }
+  }
+
+  #game :is(#allocate,#choice.formal-choice) .decision-actions,
+  #game #choice.teaching-choice .decision-actions {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+    width: min(100%, 420px); gap: 8px; margin-inline: auto;
+  }
+  #game #choice.teaching-choice .decision-actions { grid-template-columns: 1fr 1.65fr; }
+  #game :is(#allocate,#choice) .decision-actions > button {
+    block-size: 62px; max-width: none; padding: 4px; line-height: 1.2;
+    overflow-wrap: normal; text-wrap: balance; letter-spacing: normal;
+  }
+  #game :is(#result,#reveal) .decision-actions > button:not(.secondary) {
+    min-inline-size: min(52%, 11rem);
+  }
+  :is(.thought-page > button, #finish-ending) { min-inline-size: min(100%, 10rem); }
+  #game :is(.decision-actions,.ending-actions) { column-gap: clamp(8px, 2vw, 16px); }
+
+  :is(#comparison,#simulation,#statistics) details > summary {
+    box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;
+    min-height: 44px; gap: 8px; padding: 7px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 8px; background: #f1eee3; text-align: start;
+    list-style: none; text-wrap: pretty;
+  }
+  :is(#comparison,#simulation,#statistics) summary::-webkit-details-marker { display: none; }
+  :is(#comparison,#simulation,#statistics) details > summary::after {
+    content: ""; flex: 0 0 8px; height: 8px; margin: 0 3px 4px 0;
+    border: solid var(--ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+  :is(#comparison,#simulation,#statistics) details[open] > summary { background: #e3e9d9; }
+  :is(#comparison,#simulation,#statistics) details[open] > summary::after { transform: rotate(225deg); margin-block: 4px 0; }
+  :is(#comparison,#simulation,#statistics) summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  :is(#saves-dialog,#reset-dialog,#restart-dialog,#penalty-details,#settlement-dialog,#audio-settings) {
+    width: min(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right), 36rem);
+    max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: auto; padding: clamp(14px, 4.5vw, 24px);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  :is(#saves-dialog,#reset-dialog,#restart-dialog,#penalty-details,#settlement-dialog) h2 {
+    margin: 2px auto 14px; line-height: 1.22; text-align: center; text-wrap: balance;
+    font-size: clamp(1.4rem, 5.5vw, 1.85rem);
+  }
+  :is(#saves-dialog,#penalty-details,#settlement-dialog) :is(form, #close-saves-bottom) { margin: 14px auto 4px; }
+  :is(#penalty-details,#settlement-dialog) form { width: 100%; }
+  :is(#saves-dialog #close-saves-bottom,#penalty-details form button,#settlement-dialog form button) {
+    display: block; min-height: 48px; width: 62%; margin-inline: auto;
+  }
+  :is(#saves-dialog,#penalty-details)[open] { display: flex; flex-direction: column; }
+  :is(#saves-content,.penalty-dialog-content) { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  #saves-content { margin-top: 4px; }
+  #saves-dialog > :not(#saves-content), #penalty-details > :not(.penalty-dialog-content) { flex-shrink: 0; }
+  .saves-group { animation: none; padding: 9px 8px; background: #f1eee3; border-radius: 9px; margin-bottom: 8px; }
+  .saves-group h3 { margin: 0 0 6px; }
+  #saves-dialog > p { font-size: .86rem; }
+  #saves-content .save-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, 44%);
+    gap: 8px; text-align: start;
+  }
+  .save-report-name { overflow-wrap: anywhere; }
+  .save-report-name small { display: block; color: var(--muted); margin-top: 2px; }
+  #saves-content .save-row button {
+    width: 100%; height: 48px; padding: 3px 6px;
+    line-height: 1.18; letter-spacing: normal; text-wrap: balance; font-size: .94rem;
+  }
+  #restart-description { line-height: 1.55; margin-block: 9px 15px; }
+  #reset-description p + p { margin-top: 10px; }
+  #reset-processing { margin-block: 6px; }
+  :is(#reset-dialog,#restart-dialog) form .decision-actions,
+  #reset-dialog .decision-actions {
+    display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; margin-block: 15px 4px;
+  }
+  :is(#reset-dialog,#restart-dialog) .decision-actions > button {
+    min-height: 58px; padding-inline: 7px; text-wrap: balance; overflow-wrap: normal; letter-spacing: normal;
+  }
+  #reset-dialog .decision-actions > button { block-size: 64px; }
+  #restart-dialog #continue-original:not([hidden]) { min-height: 44px; padding: 6px 12px; }
+  #penalty-details .matrix-guide { margin-bottom: 8px; font-size: .89rem; }
+  #penalty-details #net { padding-top: 12px; border-top: 1px solid var(--line); }
+  #penalty-details #net :is(th,td):first-child { width: 34%; overflow-wrap: normal; }
+  #penalty-details :is(th,td) { font-variant-numeric: tabular-nums; }
+  #audio-settings { max-width: 420px; }
+  #audio-settings .audio-actions button { flex: 1; }
+}
+
+@keyframes mobile-deposit {
+  0% { opacity: 0; transform: translate(var(--from), -46px); }
+  12%, 88% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, 4px); }
+}
+@keyframes mobile-vault-growth {
+  35% { transform: rotate(-1.5deg) scale(1.055); }
+  70% { transform: rotate(1.5deg) scale(1.035); }
+}
+@keyframes mobile-multiplier {
+  42%, 68% { transform: scale(1.22); }
+}
+@keyframes mobile-return {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  14%, 86% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--from), -46px); }
+}
+@keyframes mobile-ending-links {
+  from { visibility: hidden; opacity: 0; }
+  to { visibility: visible; opacity: 1; }
 }

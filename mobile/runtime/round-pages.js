@@ -11,12 +11,12 @@ function displayAmount(value, compact = false) {
   amount.append(text);
   return amount;
 }
-function roundValue(label, value) {
+function roundValue(label, value, { unit = true } = {}) {
   const row = document.createElement('div');
   const name = document.createElement('small');
   const amount = document.createElement('b');
   name.append(localText(msg(label)));
-  amount.append(displayAmount(value));
+  amount.append(unit ? displayAmount(value) : format(value));
   row.append(name, amount);
   return row;
 }

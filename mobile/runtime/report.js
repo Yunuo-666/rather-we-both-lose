@@ -89,7 +89,10 @@ function renderSaveProgress(container,run) {
   container.append(progress,bars);
 }
 const savesDialog = byId('saves-dialog');
-for(const id of ['close-saves','close-saves-bottom'])byId(id).onclick=()=>savesDialog.close();
+for (const id of ['close-saves', 'close-saves-bottom']) {
+  const button = byId(id);
+  if (button) button.onclick = () => savesDialog.close();
+}
 byId('open-saves').onclick = () => {
   if (!gameInitialized || storageFailed || savingGame || savesDialog.open) return;
   savesDialog.showModal();
@@ -100,13 +103,24 @@ async function renderSaves() {
   const version = ++saveReadVersion;
   const content = byId('saves-content');
   content.replaceChildren(localText(msg('savesLoading')));
-  const entry = (label, action, onClick) => {
+  const mobile = storagePrefix === 'doubleLoss.mobile.';
+  const entry = (label, latest, onClick) => {
     const row = document.createElement('div');
     row.className = 'save-row';
     const button = document.createElement('button');
-    button.append(localText(msg(action)));
+    button.append(localText(msg('openSaveReport')));
     button.onclick = onClick;
-    row.append(localText(label), button);
+    if (mobile) {
+      const name = document.createElement('div');
+      name.className = 'save-report-name';
+      name.append(localText(msg('savesReport', label, '')));
+      if (latest) {
+        const status = document.createElement('small');
+        status.append(localText(msg('savesLatestLabel')));
+        name.append(status);
+      }
+      row.append(name, button);
+    } else row.append(localText(msg('savesReport', label, latest ? msg('savesLatest') : '')), button);
     return row;
   };
   const heading = key => {
@@ -135,9 +149,10 @@ async function renderSaves() {
       };
       card.append(resume);rows.push(card);
     }else rows.push(localText(msg('savesNoActive')));
+    const historyHeading = rows.length;
     rows.push(heading('savesCompleted'));
     if (ids.length) rows.push(...ids.map((id, index) =>
-      entry(msg('savesReport', index + 1, id === state.latest ? msg('savesLatest') : ''), 'openSaveReport', async () => {
+      entry(index + 1, id === state.latest, async () => {
         if (!await selectReport(id)) {
           const notice = document.createElement('p');
           notice.append(localText(msg('reportReadError')));
@@ -149,7 +164,15 @@ async function renderSaves() {
         showComparison();
       })));
     if(!ids.length)rows.push(localText(msg('savesNoHistory')));
-    content.replaceChildren(...rows);
+    if (mobile) {
+      const group = entries => {
+        const section = document.createElement('section');
+        section.className = 'saves-group';
+        section.append(...entries);
+        return section;
+      };
+      content.replaceChildren(group(rows.slice(0, historyHeading)), group(rows.slice(historyHeading)));
+    } else content.replaceChildren(...rows);
   } catch (error) {
     if (!savesDialog.open || version !== saveReadVersion) return;
     const retry=document.createElement('button');retry.className='secondary';retry.append(localText(msg('retry')));retry.onclick=renderSaves;
@@ -461,7 +484,10 @@ function configureSimulationBack(fromReport) {
   const button=byId('simulation-back');
   if(fromReport)delete button.dataset.ending;
   else button.dataset.ending='closing';
-  button.replaceChildren(localText(msg(fromReport?'backArchive':'backResult')));
+  const mobile = storagePrefix === 'doubleLoss.mobile.';
+  const archiveLabel = mobile ? 'backArchiveShort' : 'backArchive';
+  const outcomeLabel = mobile ? 'backResultsShort' : 'backResult';
+  button.replaceChildren(localText(msg(fromReport ? archiveLabel : outcomeLabel)));
 }
 function simulateFromArchive() {
   openEnding('simulation');

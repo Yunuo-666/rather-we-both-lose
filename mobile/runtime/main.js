@@ -3,7 +3,6 @@ const byId = (id) => document.getElementById(id);
 const endowment = 20;
 const members = formalNames;
 const format = (value) => Number(value.toFixed(1)).toString();
-const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 let playing = false;
 let gameInitialized = false;
 
@@ -65,7 +64,33 @@ function showScreen(id) {
   const next = byId(id);
   for (const crew of next.querySelectorAll('.ordered-crew:not(#home-crew)')) renderOrderedCrew(crew);
   for (const screen of game.children) screen.hidden = screen !== next;
-  next.querySelector('h1, h2').focus();
+  const heading = next.querySelector('h1, h2');
+  if (storagePrefix === 'doubleLoss.mobile.') {
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  } else heading.focus();
+}
+
+const fullscreenToggle = byId('fullscreen-toggle');
+if (fullscreenToggle && document.fullscreenEnabled &&
+    document.documentElement.requestFullscreen && document.exitFullscreen) {
+  const syncFullscreen = () => {
+    const active = Boolean(document.fullscreenElement);
+    fullscreenToggle.setAttribute('aria-pressed', String(active));
+    localAttribute(fullscreenToggle, 'aria-label', msg(active ? 'exitFullscreen' : 'enterFullscreen'));
+  };
+  fullscreenToggle.hidden = false;
+  syncFullscreen();
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  fullscreenToggle.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      // Fullscreen can be denied by the embedding browser.
+      syncFullscreen();
+    }
+  });
 }
 
 function updateChoice() {
@@ -130,10 +155,18 @@ async function playMachine(amount, committedRound) {
   const skip = byId('skip-animation');
   skip.hidden = !tutorialCompleted && !session;
   let skipped = false;
+  let timer;
   let release;
-  const signal = new Promise(resolve => { release = resolve; });
-  skip.onclick = () => { skipped = true; skip.hidden = true; release(); };
-  const wait = ms => skipped ? Promise.resolve() : Promise.race([pause(ms), signal]);
+  skip.onclick = () => {
+    skipped = true;
+    skip.hidden = true;
+    clearTimeout(timer);
+    release?.();
+  };
+  const wait = ms => skipped ? Promise.resolve() : new Promise(resolve => {
+    release = resolve;
+    timer = setTimeout(resolve, ms);
+  });
   showScreen('machine');
   try {
     status.replaceChildren(localText(msg('collect')));
@@ -150,6 +183,8 @@ async function playMachine(amount, committedRound) {
     if (committedRound) await renderSavedGame();
     else showResult(round);
   } finally {
+    clearTimeout(timer);
+    if (storagePrefix === 'doubleLoss.mobile.') machine.className = '';
     skip.onclick = null;
     playing = false;
   }

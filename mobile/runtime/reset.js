@@ -1,6 +1,12 @@
 ﻿const resetDialog = byId('reset-dialog');
 const resetNoticeKey = storagePrefix === 'doubleLoss.mobile.' ? storageKey('gameDataCleared') : 'gameDataCleared';
 let resetProgress;
+const resetProcessing = byId('reset-processing');
+const confirmReset = byId('confirm-reset');
+const cancelReset = byId('cancel-reset');
+resetDialog.addEventListener('cancel', event => {
+  if (resetProcessing && !resetProcessing.hidden) event.preventDefault();
+});
 byId('open-reset').addEventListener('click', () => {
   byId('reset-error').hidden = !resetProgress;
   resetDialog.showModal();
@@ -32,6 +38,13 @@ function clearResetTarget(target) {
 async function clearGameData() {
   if (savingGame) return;
   savingGame = true;
+  let reloadRequested = false;
+  let resetBlocked = false;
+  if (resetProcessing) {
+    byId('reset-error').hidden = true;
+    resetProcessing.hidden = false;
+    confirmReset.disabled = cancelReset.disabled = true;
+  }
   try {
     if (!resetProgress) {
       try {
@@ -56,7 +69,7 @@ async function clearGameData() {
       session = baseline = report = reportId = null;
       storageFailed = true;
       for (const id of ['resume-game', 'resume-penalty', 'open-saves']) byId(id).hidden = true;
-      byId('confirm-reset').replaceChildren(localText(msg('resetRetry')));
+      if (!resetProcessing) confirmReset.replaceChildren(localText(msg('resetRetry')));
     }
 
     const { generation, revision, targets } = resetProgress;
@@ -71,7 +84,7 @@ async function clearGameData() {
     } catch (error) {
       const changed = error?.message === 'stale';
       showResetResult(changed ? 'resetChanged' : 'resetCleanupUnavailable', targets);
-      byId('confirm-reset').disabled = changed;
+      confirmReset.disabled = resetBlocked = changed;
       return;
     }
     if (targets.find(target => target.key === tutorialKey).status === 'resetRemoved') {
@@ -86,11 +99,18 @@ async function clearGameData() {
     try {
       history.replaceState({ [resetNoticeKey]: true }, '');
       location.reload();
+      reloadRequested = true;
     } catch {
       showResetResult('resetReload');
-      byId('confirm-reset').disabled = true;
+      confirmReset.disabled = resetBlocked = true;
     }
   } finally {
+    if (resetProcessing && !reloadRequested) {
+      resetProcessing.hidden = true;
+      cancelReset.disabled = false;
+      confirmReset.disabled = resetBlocked;
+      if (resetProgress && !resetBlocked) confirmReset.replaceChildren(localText(msg('resetRetry')));
+    }
     savingGame = false;
   }
 }

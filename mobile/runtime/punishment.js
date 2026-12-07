@@ -64,7 +64,8 @@ function table(id, caption, headers, rows) {
 function memberTable(id, caption, metrics) {
   table(id, caption, [msg('metric'), ...displayNames()], metrics.map(([name, values]) =>
     [name, ...displayOrder().map(i => values[i].toFixed(1))]));
-  if (storagePrefix === 'doubleLoss.mobile.' && metrics.at(-1)?.[0]?.key === 'finalEarnings')
+  const lastMetric = metrics.at(-1)?.[0]?.key;
+  if (storagePrefix === 'doubleLoss.mobile.' && ['finalEarnings', 'penaltyFinalHolding'].includes(lastMetric))
     byId(id).querySelector('tbody tr:last-child')?.classList.add('final-metric');
 }
 
@@ -104,7 +105,8 @@ function allocationControls(container, onChange) {
   function update() {
     for (const { input, output, id, less, more } of fields.values()) {
       row[id] = input.valueAsNumber;
-      output.replaceChildren(localText(msg('penaltyPoints',row[id])));
+      const pointsLabel = storagePrefix === 'doubleLoss.mobile.' ? 'cardPoints' : 'penaltyPoints';
+      output.replaceChildren(localText(msg(pointsLabel, row[id])));
       less.disabled = row[id] === 0;
       more.disabled = row[id] === 10;
     }
@@ -131,19 +133,20 @@ let allocationCards;
 function penaltyPreviewCards(container, round) {
   const views = [];
   renderRoundCards(container, id => {
-    const original = document.createElement('s');
-    const arrow = document.createElement('span');
+    const mobile = storagePrefix === 'doubleLoss.mobile.';
+    const original = document.createElement(mobile ? 'small' : 's');
+    const arrow = mobile ? null : document.createElement('span');
     const current = document.createElement('strong');
     const account = document.createElement('div');
-    arrow.textContent = storagePrefix === 'doubleLoss.mobile.' ? '→' : ' → ';
     account.className = 'preview-account';
-    if (storagePrefix === 'doubleLoss.mobile.') {
-      original.textContent = format(round.balances[id]);
-      const changed = document.createElement('span');
-      changed.className = 'preview-changed';
-      changed.append(arrow, current);
-      account.append(original, changed);
+    if (mobile) {
+      const value = document.createElement('span');
+      value.className = 'preview-original-value';
+      value.textContent = format(round.balances[id]);
+      original.append(localText(msg('previewOriginal')), ' ', value);
+      account.append(original, current);
     } else {
+      arrow.textContent = ' → ';
       original.append(displayAmount(round.balances[id]));
       account.append(original, arrow, current);
     }
@@ -156,10 +159,15 @@ function penaltyPreviewCards(container, round) {
     coin.className = 'preview-coin';
     coin.setAttribute('aria-hidden','true');
     views[id] = { original, arrow, current, loss, bar, coin };
-    return [roundValue('contrib',round.contributions[id]),account,bar,loss,coin];
+    const input = mobile ? roundValue('cardInput', round.contributions[id], { unit: false })
+      : roundValue('contrib', round.contributions[id]);
+    if (mobile) input.className = 'preview-input';
+    return [input, account, bar, loss, coin];
   });
-  for (const [id, view] of views.entries())
+  for (const [id, view] of views.entries()) {
     view.portrait = [...byId(container).children].find(card => Number(card.dataset.slot) === id).querySelector('img');
+    if (!view.arrow) view.portrait.parentElement.append(view.coin);
+  }
   return { round, views };
 }
 
@@ -169,9 +177,16 @@ function showPenaltyPreview(cards, row) {
     const base = cards.round.balances[id];
     const lost = id === playerIndex ? cost : 3 * row[id];
     const changed = lost !== (view.previous ?? 0);
-    view.original.hidden = view.arrow.hidden = lost === 0;
-    view.current.replaceChildren(displayAmount(base - lost, true));
-    view.loss.replaceChildren(localText(msg(lost ? 'penaltyHit' : 'amount', lost)));
+    if (view.arrow) view.original.hidden = view.arrow.hidden = lost === 0;
+    const balance = base - lost;
+    if (view.arrow) {
+      view.current.replaceChildren(displayAmount(balance, true));
+      view.loss.replaceChildren(localText(msg(lost ? 'penaltyHit' : 'amount', lost)));
+    } else {
+      view.current.textContent = balance < 0 ? '−' + format(-balance) : format(balance);
+      view.current.classList.toggle('numeric-loss', balance < 0);
+      view.loss.replaceChildren(localText(msg('cardLoss')), ' ', lost ? '−' + format(lost) : '0');
+    }
     view.loss.classList.toggle('has-loss',lost > 0);
     view.bar.style.setProperty('--remaining',100 * Math.max(0,base - lost) / (base || 1) + '%');
     const color = roster[id];
@@ -186,15 +201,37 @@ function showPenaltyPreview(cards, row) {
   return cost;
 }
 
+function renderPreviewCost(id, cost) {
+  const target = byId(id);
+  if (storagePrefix !== 'doubleLoss.mobile.') {
+    target.replaceChildren(localText(msg('myDecisionCost', cost, 4 * cost)));
+    return;
+  }
+  const spending = document.createElement('span');
+  spending.append(localText(msg('previewSpending', cost)));
+  const loss = document.createElement('span');
+  const value = document.createElement('span');
+  value.className = 'semantic-run';
+  value.append(localText(msg('mobilePreviewLossValue', 4 * cost)));
+  const lead = document.createElement('span');
+  lead.className = 'semantic-run';
+  lead.append(localText(msg('mobilePreviewLossLead')));
+  loss.append(lead, value);
+  target.replaceChildren(spending, loss);
+}
+
 const sliders = allocationControls('sliders', row => {
   const cost = showPenaltyPreview(allocationCards,row);
-  byId('settle-choice').replaceChildren(localText(cost ? msg('payConfirm',cost) : msg('skipConfirm')));
-  byId('cost-preview').replaceChildren(localText(msg('myDecisionCost',cost,4 * cost)));
+  const mobile = storagePrefix === 'doubleLoss.mobile.';
+  const label = cost ? msg(mobile ? 'mobilePayConfirm' : 'payConfirm', cost)
+    : msg(mobile ? 'mobileSkipConfirm' : 'skipConfirm');
+  byId('settle-choice').replaceChildren(localText(label));
+  renderPreviewCost('cost-preview', cost);
   storeDraft(row);
 });
 const practice = allocationControls('practice-sliders', row => {
   const cost = showPenaltyPreview(practiceCards,row);
-  byId('practice-result').replaceChildren(localText(msg('myDecisionCost',cost,4 * cost)));
+  renderPreviewCost('practice-result', cost);
 });
 byId('practice-zero').onclick = () => practice.set();
 
@@ -230,11 +267,11 @@ async function submitPenalty() {
   if (hasDeduction) byId('penalty-lineup').classList.add('show-deduction');
 }
 
-function renderMobileEquation(id, terms, operator) {
+function renderMobileEquation(id, terms, operator, hasTotal = true) {
   const equation = byId(id);
   equation.classList.add('mobile-equation');
   const parts = terms.flatMap(([label, value], index) => {
-    const last = index === terms.length - 1;
+    const last = hasTotal && index === terms.length - 1;
     const term = document.createElement('span');
     term.className = last ? 'term equals-term' : 'term';
     const amount = document.createElement('b');
@@ -253,7 +290,7 @@ function renderPenaltyResult(settled) {
   const spent = sum(cost), lost = sum(loss);
   byId('table-penalty').replaceChildren(localText(msg('tablePenaltyMath', spent, lost, spent + lost)));
   if (storagePrefix === 'doubleLoss.mobile.') {
-    renderMobileEquation('penalty-equation', [['penaltyBaseTerm', baseIncome[playerIndex]], ['penaltySpendTerm', cost[playerIndex]], ['penaltyLossTerm', loss[playerIndex]], ['penaltyFinalTerm', balances[playerIndex]]], '−');
+    renderMobileEquation('penalty-equation', [['penaltyBaseTerm', baseIncome[playerIndex]], ['penaltySpendTerm', cost[playerIndex]], ['penaltyLossTerm', loss[playerIndex]]], '−', false);
     renderMobileEquation('table-penalty', [['penaltySpendTerm', spent], ['penaltyLossTerm', lost], ['penaltyTableTerm', spent + lost]], '+');
   }
   const details = byId('penalty-details');
@@ -267,11 +304,14 @@ function renderPenaltyResult(settled) {
     card.append(roundValue('roundPenaltyDeduction',deduction));
   }
   byId('reveal-label').replaceChildren(localText(msg('roundLabel', msg('penaltyStage'), session.rounds.length, roundLimit)));
-  table('decisions', msg('matrixTitle'), [msg('giverArrow'), ...displayNames()],
+  const mobile = storagePrefix === 'doubleLoss.mobile.';
+  const matrixCaption = mobile ? 'penaltyMatrixCaption' : 'matrixTitle';
+  table('decisions', msg(matrixCaption), [msg('giverArrow'), ...displayNames()],
     displayOrder().map(i => [formalNames[i], ...displayOrder().map(j => i === j ? '—' : settled.points[i][j])]));
   memberTable('net', msg('breakdown'), [
     [msg('base'), settled.baseIncome], [msg('pcost'), settled.cost],
-    [msg('ploss'), settled.loss], [msg('finalEarnings'), settled.balances]
+    [msg(mobile ? 'penaltyLossShort' : 'ploss'), settled.loss],
+    [msg(mobile ? 'penaltyFinalHolding' : 'finalEarnings'), settled.balances]
   ]);
   byId('next-penalty').replaceChildren(localText(session.rounds.length === roundLimit ? msg('continue') : msg('next')));
   showScreen('reveal');
@@ -418,7 +458,7 @@ function renderOrderedCrew(container, mapping = roster) {
   container.dataset.order = signature;
   const ground = document.createElement('img');
   ground.className = 'crew-ground';
-  ground.src = 'assets/group.svg#ground';
+  ground.src = 'assets/group.svg#' + (storagePrefix === 'doubleLoss.mobile.' ? 'mobile-ground' : 'ground');
   ground.alt = '';
   const figures = order.map((color, position) => {
     const frame = document.createElement('span');

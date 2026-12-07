@@ -1,6 +1,11 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta name="doubleloss-storage" content="mobile"><meta charset="utf-8"><meta name="application-version" content="1.8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-i18n="title">双输好过单赢</title><link rel="stylesheet" href="css/style.css"><script defer src="runtime/messages.js"></script><script defer src="runtime/i18n.js"></script><script defer src="runtime/audio.js"></script><script defer src="runtime/formal.js"></script><script defer src="runtime/storage.js"></script><script defer src="runtime/main.js"></script><script defer src="runtime/punishment.js"></script><script defer src="runtime/report.js"></script><script defer src="runtime/ending.js"></script><script defer src="runtime/round-pages.js"></script><script defer src="runtime/reset.js"></script></head>
-<body><header><b data-i18n="lab"><i aria-hidden="true">✳</i> 群体实验室</b><span data-i18n="genre">社会模拟游戏</span><button id="audio-toggle" type="button" aria-controls="audio-settings" aria-expanded="false" aria-label="声音设置" data-i18n-aria-label="soundSettings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button><div class="language-switch" role="group" aria-label="选择语言" data-i18n-aria-label="langLabel"><button type="button" data-language="zh" lang="zh-CN">中文</button><span aria-hidden="true">|</span><button type="button" data-language="en" lang="en">English</button></div></header>
+<html lang="zh-CN"><head><meta name="doubleloss-storage" content="mobile"><meta charset="utf-8"><meta name="application-version" content="1.8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title data-i18n="title">双输好过单赢</title><link rel="stylesheet" href="css/style.css"><script defer src="runtime/messages.js"></script><script defer src="runtime/i18n.js"></script><script defer src="runtime/audio.js"></script><script defer src="runtime/formal.js"></script><script defer src="runtime/storage.js"></script><script defer src="runtime/main.js"></script><script defer src="runtime/punishment.js"></script><script defer src="runtime/report.js"></script><script defer src="runtime/ending.js"></script><script defer src="runtime/round-pages.js"></script><script defer src="runtime/reset.js"></script></head>
+<body><header><b data-i18n="lab"><i aria-hidden="true">✳</i> 群体实验室</b><span data-i18n="genre">社会模拟游戏</span><button id="audio-toggle" type="button" aria-controls="audio-settings" aria-expanded="false" aria-label="声音设置" data-i18n-aria-label="soundSettings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button><button id="fullscreen-toggle" type="button" aria-pressed="false" aria-label="进入全屏" hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="enter-fullscreen" d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>
+    <path class="exit-fullscreen" d="M3 9h6V3m12 6h-6V3M9 21v-6H3m12 6v-6h6"/>
+  </svg>
+</button><div class="language-switch" role="group" aria-label="选择语言" data-i18n-aria-label="langLabel"><button type="button" data-language="zh" lang="zh-CN">中文</button><span aria-hidden="true">|</span><button type="button" data-language="en" lang="en">English</button></div></header>
 <dialog id="audio-settings" aria-labelledby="audio-title"><h2 id="audio-title" data-i18n="soundSettings">声音设置</h2><button type="button" id="audio-close" class="secondary" aria-label="关闭" data-i18n-aria-label="closeSaves">×</button>
   <div><label><input id="music-enabled" type="checkbox"> <span data-i18n="musicLabel">背景音乐</span></label><label><span data-i18n="musicVolume">音乐音量</span><input id="music-volume" type="range" min="0" max="100"></label><output for="music-volume"></output></div>
   <div><label><input id="effects-enabled" type="checkbox"> <span data-i18n="effectsLabel">交互音效</span></label><label><span data-i18n="effectsVolume">音效音量</span><input id="effects-volume" type="range" min="0" max="100"></label><output for="effects-volume"></output></div>
@@ -10,7 +15,7 @@
 <main id="game">
 <section id="title"><div class="tag" data-i18n="tag">公共物品实验</div><h1 tabindex="-1" data-i18n="title">双输好过单赢</h1><p data-i18n="subtitle">四个人，一份公共利益。你会如何选择？</p>
 <p class="author-credit" data-i18n="signature">与诺</p>
-<img class="group" src="assets/group.svg" alt="戴着不同头饰的四位实验成员并肩站立" data-i18n-alt="lineup">
+<img class="group" src="assets/group.svg#mobile-group" alt="戴着不同头饰的四位实验成员并肩站立" data-i18n-alt="lineup">
 <div id="home-crew" class="group ordered-crew" hidden aria-hidden="true"></div>
 <div id="home-actions">
 <button id="home-teaching" data-action="teaching-entry" data-i18n="start">开始游戏</button>
@@ -53,7 +58,7 @@
   <div class="tag" id="choice-mode" data-i18n="practiceRound">教学回合</div>
   <h2 id="choice-heading" tabindex="-1" data-i18n="choose">你想投入多少？</h2>
   <p id="instructions" data-i18n="demoInputs">这是一次教学演示，其他三人的投入暂时固定为每人 20 枚。</p>
-  <img class="lineup" src="assets/group.svg" alt="你和另外三位成员" data-i18n-alt="four">
+  <img class="lineup" src="assets/group.svg#mobile-group" alt="你和另外三位成员" data-i18n-alt="four">
   <div id="formal-portraits" class="round-lineup" hidden></div>
   <div id="lesson-portrait" aria-hidden="true"></div>
   <div id="lesson-coins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -70,7 +75,7 @@
     <p data-i18n="remaining coins">手中剩余 <b id="remaining"></b> 枚金币</p>
   </div>
   <div class="decision-actions">
-    <button id="restart-round" class="secondary" data-action="formal" hidden data-i18n="restart">重新开始实验</button>
+    <button id="restart-round" class="secondary" data-action="formal" hidden data-i18n="mobileRestartRound">重新开始实验</button>
     <button id="investment-confirm" data-action="confirm" data-i18n="confirmInput">确认投入</button>
     <button class="secondary" data-screen="title" data-i18n="home">返回首页</button>
   </div>
@@ -81,6 +86,11 @@
   <div id="balances" class="round-lineup"></div>
   <div id="lesson-balance" class="core-balance"></div>
   <div id="holding-coins" class="holding-coins" aria-hidden="true"></div>
+  <div class="holding-legend">
+    <span class="kept" data-i18n="retainedCoins">我留下的金币</span>
+    <span class="returned" data-i18n="holdingReturned">公共金库返还</span>
+    <small data-i18n="holdingProportion">圆形只展示两种来源的比例。</small>
+  </div>
   <div id="holding-equation" class="holding-equation"></div>
   <button id="open-settlement" class="secondary" data-i18n="settlementDetails">查看结算过程</button>
   <div class="decision-actions">
@@ -136,8 +146,9 @@
   <div class="penalty-rule-pictures" aria-hidden="true">
     <span><i></i></span><b>→</b><span><i></i><i></i><i></i></span>
   </div>
-  <p class="punishment-rule" data-i18n="shortPenaltyRule">你付 1 枚，对方损失 3 枚。</p>
+  <p class="punishment-rule"><span data-i18n="penaltyRuleSpend">你付 1 枚，</span> <span data-i18n="penaltyRuleLoss">对方损失 3 枚。</span></p>
   <p class="punishment-limit" data-i18n="penaltyRange">你可以对每位其他参与者分别施加 0–10 点惩罚，也可以不惩罚任何人。</p>
+  <p class="card-coin-unit" data-i18n="previewCoinUnit">持有预览 · 单位：枚</p>
   <div id="practice-preview" class="round-lineup"></div>
   <div id="practice-sliders" class="control penalty-controls"></div>
   <p id="practice-result" class="punishment-cost" role="status"></p>
@@ -151,8 +162,9 @@
   <div id="allocation-label" class="tag"></div>
   <h2 tabindex="-1" data-i18n="allocate">如何分配惩罚点？</h2>
   <p data-i18n="beforePenalty">下方是惩罚前的基础分配。确认后，四人的惩罚决定同时公开。</p>
-  <p class="punishment-rule" data-i18n="shortPenaltyRule">你付 1 枚，对方损失 3 枚。</p>
+  <p class="punishment-rule"><span data-i18n="penaltyRuleSpend">你付 1 枚，</span> <span data-i18n="penaltyRuleLoss">对方损失 3 枚。</span></p>
   <p class="punishment-limit" data-i18n="penaltyRange">你可以对每位其他参与者分别施加 0–10 点惩罚，也可以不惩罚任何人。</p>
+  <p class="card-coin-unit" data-i18n="previewCoinUnit">持有预览 · 单位：枚</p>
   <div id="base-record" class="round-lineup"></div>
   <div class="control penalty-controls" id="sliders"></div>
   <p id="cost-preview" class="punishment-cost" role="status"></p>
@@ -211,17 +223,19 @@
   </div>
 </section>
 <section id="simulation" class="experiment punishment-preview" hidden>
-  <h2 tabindex="-1" data-i18n="whatIfHeading">如果当时，你做出了不同的选择……</h2>
+  <h2 tabindex="-1"><span data-i18n="whatIfLead">如果当时，</span> <span data-i18n="whatIfChoice">你做出了不同的选择……</span></h2>
   <p id="simulation-case"></p>
   <p data-i18n="simulationReadOnly">试算不会改变正式记录。</p>
+  <p class="card-coin-unit" data-i18n="cardCoinUnit">单位：枚</p>
   <div id="simulation-results" class="round-lineup"></div>
+  <p id="simulation-difference" data-i18n="simulationDifference">变化量 = 模拟持有 − 本轮真实持有</p>
   <h3 data-i18n="adjustSimulation">调整你的惩罚点数</h3>
   <div id="simulation-sliders" class="control penalty-controls"></div>
   <div id="simulation-total" role="status"></div>
   <div class="decision-actions">
-    <button id="simulation-zero" class="secondary" data-i18n="noPoints">不惩罚任何人</button>
-    <button id="simulation-back" data-ending="closing" data-i18n="backResult">返回本局结果</button>
-    <button id="restore-choice" class="secondary" data-i18n="restore">恢复本轮真实选择</button>
+    <button id="simulation-zero" class="secondary" data-i18n="simulationClear">清空点数</button>
+    <button id="simulation-back" data-ending="closing" data-i18n="backResultsShort">返回本局结果</button>
+    <button id="restore-choice" class="secondary" data-i18n="restoreOriginalChoice">恢复原选择</button>
   </div>
   <details id="actual-decisions"><summary data-i18n="simulationActual">查看本轮真实决定</summary><div id="actual-inputs"></div><div id="actual-points"></div></details>
 </section>
@@ -376,18 +390,28 @@
   <button data-about-return="ending" id="about-ending" data-ending="final-title" data-i18n="backEnding">返回结局</button>
 </section></main><footer><span data-i18n="title">双输好过单赢</span><span class="dots" aria-label="四人实验小组" data-i18n-aria-label="groupLabel">● ● ● ●</span></footer>
 <dialog id="saves-dialog" aria-labelledby="saves-title">
-  <div class="saves-heading"><h2 id="saves-title" data-i18n="savesTitle">实验存档</h2><button id="close-saves" class="secondary" data-i18n="closeSaves">关闭</button></div>
-  <div id="saves-content" aria-live="polite"></div><p data-i18n="savesLocal">存档保存在当前浏览器中。</p><button id="close-saves-bottom" class="secondary" data-i18n="closeSaves">关闭</button>
+  <h2 id="saves-title" tabindex="-1" autofocus data-i18n="savesTitle">实验存档</h2>
+  <div id="saves-content" aria-live="polite"></div>
+  <p data-i18n="savesLocal">存档保存在当前浏览器中。</p>
+  <button id="close-saves-bottom" data-i18n="closeSaves">关闭</button>
 </dialog>
 <dialog id="penalty-details" aria-labelledby="penalty-details-title">
-  <h2 id="penalty-details-title" data-i18n="revealDetails">查看四人的惩罚矩阵与账目</h2>
-  <div id="decisions"></div><div id="net"></div>
+  <h2 id="penalty-details-title" tabindex="-1" autofocus data-i18n="penaltyDialogTitle">惩罚矩阵与账目</h2>
+  <div class="penalty-dialog-content">
+    <p class="matrix-guide" data-i18n="penaltyMatrixGuide">行是施罚者，列是惩罚目标。</p>
+    <div id="decisions"></div><div id="net"></div>
+  </div>
   <form method="dialog"><button data-i18n="closeSaves">关闭</button></form>
 </dialog>
 <dialog id="settlement-dialog" aria-labelledby="settlement-title">
-  <h2 id="settlement-title" data-i18n="settlementDetails">查看结算过程</h2>
+  <h2 id="settlement-title" tabindex="-1" autofocus data-i18n="settlementDetails">查看结算过程</h2>
   <div id="settlement-flow"></div>
   <div id="settlement-coins" class="holding-coins" aria-hidden="true"></div>
+  <div class="holding-legend">
+    <span class="kept" data-i18n="retainedCoins">我留下的金币</span>
+    <span class="returned" data-i18n="holdingReturned">公共金库返还</span>
+    <small data-i18n="holdingProportion">圆形只展示两种来源的比例。</small>
+  </div>
   <div id="settlement-holding" class="holding-equation"></div>
   <p id="settlement-equation"></p>
   <form method="dialog"><button type="submit" data-i18n="closeSaves">关闭</button></form>
@@ -402,13 +426,14 @@
   </div></form>
 </dialog>
 <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
-  <h2 id="reset-title" data-i18n="resetTitle">确定清除所有游戏数据吗？</h2>
+  <h2 id="reset-title" data-i18n="resetTitleMobile">清除所有游戏数据？</h2>
   <div id="reset-description">
     <p data-i18n="resetDeletes">清除未完成实验、全部历史报告、教学与练习记录，以及当前标签页的草稿和报告查看位置。</p>
     <p data-i18n="resetKeeps">保留语言、音乐和音效设置。</p>
     <p class="reset-warning" data-i18n="resetIrreversible">⚠ 清除后无法恢复。</p>
   </div>
   <p id="reset-error" role="alert" hidden></p>
+  <p id="reset-processing" role="status" data-i18n="resetProcessing" hidden>正在清除游戏数据…</p>
   <div class="decision-actions"><button id="cancel-reset" class="secondary" autofocus data-i18n="cancel">取消</button>
   <button id="confirm-reset" data-i18n="clear">确认清除</button></div>
 </dialog></body></html>
