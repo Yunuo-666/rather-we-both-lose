@@ -45,9 +45,11 @@ function syncHomeStart() {
   const unavailable = !gameInitialized || storageFailed;
   const active = savedState?.active;
   const homeCrew = byId('home-crew');
-  homeCrew.hidden = !active;
-  byId('title').querySelector('img.group').hidden = Boolean(active);
-  if (active) renderOrderedCrew(homeCrew, active.roster ?? legacyRoster);
+  if (!mobilePresentation) {
+    homeCrew.hidden = !active;
+    byId('title').querySelector('img.group').hidden = Boolean(active);
+    if (active) renderOrderedCrew(homeCrew, active.roster ?? legacyRoster);
+  }
   const unfinished = canResumeExperiment(active);
   const eligible = tutorialCompleted || Boolean(savedState?.latest);
   const start = byId('home-teaching');

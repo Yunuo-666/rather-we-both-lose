@@ -956,12 +956,15 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
   #comparison .cost-card-metrics strong { color: inherit; }
   #comparison #records { overflow: visible; }
   #comparison #records details > div { overflow-x: auto; }
+  .thought-lines p { line-height: 1.73; }
+  .thought-lines p:last-child { margin-block-start: .5em; }
+  .thought-page > button:disabled { opacity: 0; }
   #effort-and-reward .thought-lines p { margin-block: .18em; }
+  #effort-and-reward .thought-lines p:last-child { margin-block-start: .5em; }
   #effort-and-reward .thought-lines .effort-turn { margin-block-start: .95em; }
   @media (prefers-reduced-motion: no-preference) {
     #effort-and-reward .thought-lines p:nth-child(5) { animation-delay: .95s; }
     #effort-and-reward .thought-lines p:nth-child(6) { animation-delay: 1.2s; }
-    #effort-and-reward > button { animation: curtain-fade .28s ease-out 1.71s both; }
   }
 
   @media (max-width: 360px) {

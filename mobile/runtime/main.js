@@ -59,13 +59,47 @@ function calculateRound(contributions) {
   return { contributions, total, pool, share, balances };
 }
 
+let leaveThoughtPage;
+function prepareThoughtContinue(screen) {
+  if (!screen.classList.contains('thought-page')) return;
+  const button = screen.querySelector(':scope > button');
+  let active = true;
+  let pause, fade;
+  const textFades = screen.querySelector('.thought-lines').getAnimations({ subtree: true })
+    .filter(animation => animation.animationName === 'curtain-fade');
+  Promise.allSettled(textFades.map(animation => animation.finished)).then(() => {
+    if (!active) return;
+    pause = setTimeout(async () => {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        fade = button.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
+        try { await fade.finished; } catch { return; }
+      }
+      if (!active) return;
+      button.disabled = false;
+      fade?.cancel();
+    }, 400);
+  });
+  return () => {
+    active = false;
+    clearTimeout(pause);
+    fade?.cancel();
+    button.disabled = true;
+  };
+}
+
 function showScreen(id) {
   byId('reset-notice').hidden = true;
   const next = byId(id);
-  for (const crew of next.querySelectorAll('.ordered-crew:not(#home-crew)')) renderOrderedCrew(crew);
+  const entering = next.hidden;
+  if (mobilePresentation && entering) leaveThoughtPage?.();
+  const mapping = mobilePresentation && next.classList.contains('thought-page')
+    ? savedState?.active?.roster ?? legacyRoster
+    : roster;
+  for (const crew of next.querySelectorAll('.ordered-crew:not(#home-crew)')) renderOrderedCrew(crew, mapping);
   for (const screen of game.children) screen.hidden = screen !== next;
   const heading = next.querySelector('h1, h2');
-  if (storagePrefix === 'doubleLoss.mobile.') {
+  if (mobilePresentation) {
+    if (entering) leaveThoughtPage = prepareThoughtContinue(next);
     if (id !== 'reveal') byId('penalty-lineup').classList.remove('show-deduction');
     if (id !== 'title') byId('fullscreen-tip').hidden = true;
     heading.focus({ preventScroll: true });
