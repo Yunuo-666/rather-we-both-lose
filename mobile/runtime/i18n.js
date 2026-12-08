@@ -1,5 +1,6 @@
 const storagePrefix = document.querySelector('meta[name="doubleloss-storage"]')?.content === 'mobile'
   ? 'doubleLoss.mobile.' : 'doubleLoss.';
+const mobilePresentation = storagePrefix === 'doubleLoss.mobile.';
 const storageKey = suffix => storagePrefix + suffix;
 const languageKey = storageKey('language');
 const urlLanguage = new URL(location.href).searchParams.get('lang');
@@ -15,7 +16,7 @@ if (supportedLanguage(urlLanguage)) language = urlLanguage;
 const msg = (key, ...args) => ({ key, args });
 function translate(value) {
   if (typeof value !== 'object') return String(value);
-  const template = messages[value.key][language];
+  const template = (mobilePresentation && mobileMessages[value.key] || messages[value.key])[language];
   return template.replace(/\{(coin:)?(\d+)\}/g, (_, unit, i) => {
     const argument = value.args[i];
     if (unit) return messages[Number(argument) === 1 ? 'oneCoin' : 'coins'][language];

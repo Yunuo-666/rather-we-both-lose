@@ -101,12 +101,8 @@
   <h2 tabindex="-1" data-i18n="distributed">金币分好了</h2>
   <div id="balances" class="round-lineup"></div>
   <div id="lesson-balance" class="core-balance"></div>
-  <div id="holding-coins" class="holding-coins" aria-hidden="true"></div>
-  <div class="holding-legend">
-    <span class="kept" data-i18n="holdingKept">自己留存</span>
-    <span class="returned" data-i18n="holdingReturned">金库返还</span>
-    <small data-i18n="holdingProportion">圆形仅表示来源比例</small>
-  </div>
+  <div id="holding-coins" class="holding-source-bar" aria-hidden="true"></div>
+  <div id="holding-sources" class="holding-sources"></div>
   <div id="holding-equation" class="holding-equation"></div>
   <button id="open-settlement" class="secondary" data-i18n="settlementDetails">查看结算过程</button>
   <div class="decision-actions">
@@ -122,9 +118,10 @@
   <div class="tag" data-i18n="journalTag">无惩罚实验 · 六轮记录</div>
   <h2 tabindex="-1" data-i18n="journal">实验手记</h2>
   <div id="journal-totals" class="round-lineup"></div>
+  <p id="journal-principal" data-i18n="holdingsPrincipal">累计持有包含每人每轮的 20 枚本金。</p>
   <div class="journal-mode" role="group" data-i18n-aria-label="journalMetric">
     <button type="button" class="secondary" data-journal-mode="inputs" aria-pressed="true" data-i18n="mobileJournalInputs">投入变化</button>
-    <button type="button" class="secondary" data-journal-mode="balances" aria-pressed="false" data-i18n="journalBalances">累计收益</button>
+    <button type="button" class="secondary" data-journal-mode="balances" aria-pressed="false" data-i18n="journalHoldingTrend">累计持有变化</button>
   </div>
   <div id="chart"></div>
   <div id="journal-rounds" role="group" data-i18n-aria-label="journalRounds"></div>
@@ -140,7 +137,10 @@
   <div class="lineup ordered-crew" aria-hidden="true"></div>
   <div class="thought-lines">
     <p data-i18n="effortLine1">在这场实验中，</p>
-    <p data-i18n="effortLine2">付出最多的人，</p>
+    <p data-i18n="effortFreedom">每个人都可以自由决定投入多少。</p>
+    <p data-i18n="effortLow">少投入，甚至不投入，</p>
+    <p data-i18n="effortAllowed">都没有违反规则。</p>
+    <p class="effort-turn" data-i18n="effortLine2">但付出最多的人，</p>
     <p data-i18n="effortLine3">并不一定获得最多。</p>
   </div>
   <button data-action="show-rights" data-i18n="continue">继续</button>
@@ -197,7 +197,11 @@
   <p id="penalty-equation"></p>
   <div id="penalty-lineup" class="core-lineup"></div>
   <p id="table-penalty"></p>
-  <p data-i18n="coinsRemoved">这些金币从全桌扣除。</p>
+  <p id="first-round-other-punishment" class="round-note" hidden></p>
+  <p id="first-negative-holdings" class="round-note" hidden>
+    <span data-i18n="negativeHoldingsNote">本轮持有可以为负数。</span>
+    <span data-i18n="nextEndowmentNote">下一轮仍可领取20枚金币。</span>
+  </p>
   <button id="open-penalty-details" class="secondary" data-i18n="revealDetails">查看四人的惩罚矩阵与账目</button>
   <div class="decision-actions">
     <button class="secondary" data-screen="title" data-i18n="home">返回首页</button>
@@ -230,6 +234,7 @@
   <h2 tabindex="-1" data-i18n="outcome">本局结果</h2>
   <div class="curtain-crew ordered-crew" role="img" aria-label="四位实验成员" data-i18n-aria-label="crew"></div>
   <div id="stage-results"></div>
+  <p class="round-note" data-i18n="roundingNote">统计结果根据原始数值计算，显示时进行四舍五入。</p>
   <div id="outcome-penalty"></div>
   <p id="outcome-summary"></p>
   <div class="decision-actions">
@@ -241,6 +246,7 @@
 <section id="simulation" class="experiment punishment-preview" hidden>
   <h2 tabindex="-1"><span data-i18n="whatIfLead">如果当时，</span> <span data-i18n="whatIfChoice">你做出了不同的选择……</span></h2>
   <p id="simulation-case"></p>
+  <p class="round-note" data-i18n="simulationScope">保留本轮投入与其他三人的决定，只调整你给出的惩罚点。</p>
   <p data-i18n="mobileSimulationReadOnly">试算不会改变正式记录。</p>
   <p class="card-coin-unit" data-i18n="cardCoinUnit">单位：枚</p>
   <div id="simulation-results" class="round-lineup"></div>
@@ -416,18 +422,16 @@
   <div class="penalty-dialog-content">
     <p class="matrix-guide" data-i18n="penaltyMatrixGuide">行是施罚者，列是惩罚目标。</p>
     <div id="decisions"></div><div id="net"></div>
+    <p class="round-note" data-i18n="baseHoldingsNote">基础持有 = 自己留存 + 金库返还，尚未扣除惩罚。</p>
+    <p id="penalty-detail-equation"></p>
   </div>
   <form method="dialog"><button data-i18n="closeSaves">关闭</button></form>
 </dialog>
 <dialog id="settlement-dialog" aria-labelledby="settlement-title">
   <h2 id="settlement-title" tabindex="-1" autofocus data-i18n="settlementDetails">查看结算过程</h2>
   <div id="settlement-flow"></div>
-  <div id="settlement-coins" class="holding-coins" aria-hidden="true"></div>
-  <div class="holding-legend">
-    <span class="kept" data-i18n="holdingKept">自己留存</span>
-    <span class="returned" data-i18n="holdingReturned">金库返还</span>
-    <small data-i18n="holdingProportion">圆形仅表示来源比例</small>
-  </div>
+  <div id="settlement-coins" class="holding-source-bar" aria-hidden="true"></div>
+  <div id="settlement-sources" class="holding-sources"></div>
   <div id="settlement-holding" class="holding-equation"></div>
   <p id="settlement-equation"></p>
   <form method="dialog"><button type="submit" data-i18n="closeSaves">关闭</button></form>

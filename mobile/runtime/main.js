@@ -66,6 +66,7 @@ function showScreen(id) {
   for (const screen of game.children) screen.hidden = screen !== next;
   const heading = next.querySelector('h1, h2');
   if (storagePrefix === 'doubleLoss.mobile.') {
+    if (id !== 'reveal') byId('penalty-lineup').classList.remove('show-deduction');
     if (id !== 'title') byId('fullscreen-tip').hidden = true;
     heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -114,8 +115,13 @@ function updateChoice() {
   byId('remaining').textContent = endowment - amount;
   for (const [index, coin] of [...byId('lesson-coins').children].entries())
     coin.classList.toggle('offered', index < amount);
-  byId('lesson-offer').replaceChildren(localText(msg('offerCount', amount)));
-  byId('lesson-keep').replaceChildren(localText(msg('keepCount', endowment - amount)));
+  if (mobilePresentation) {
+    byId('lesson-offer').replaceChildren(...roundValue('offerLabel', amount).childNodes);
+    byId('lesson-keep').replaceChildren(...roundValue('keepLabel', endowment - amount).childNodes);
+  } else {
+    byId('lesson-offer').replaceChildren(localText(msg('offerCount', amount)));
+    byId('lesson-keep').replaceChildren(localText(msg('keepCount', endowment - amount)));
+  }
   const confirmation = byId('investment-confirm');
   confirmation.disabled = !session && !tutorialCompleted && !teachingAdjusted;
   confirmation.replaceChildren(localText(msg(session ? 'formalConfirmCount' : 'confirmCount', amount)));

@@ -892,17 +892,77 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
   #simulation:lang(zh) .decision-actions > button { font-size: clamp(.85rem, 3.65vw, 1rem); white-space: nowrap; letter-spacing: normal; }
   #simulation-total { text-wrap: pretty; }
 
-  .holding-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; font-size: .82rem; line-height: 1.35; color: var(--muted); }
-  #result:not(.teaching-result) .holding-legend,
-  :scope:has(#result:not(.teaching-result)) #settlement-dialog .holding-legend {
-    gap: 4px 16px;
-    margin-block: 7px 9px;
-    font-size: .95rem;
-    color: var(--ink);
+  .holding-source-bar, .holding-sources { width: min(100%, 22rem); margin-inline: auto; }
+  .holding-source-bar {
+    height: 14px;
+    margin-block: 8px 4px;
+    border: 1px solid var(--ink);
+    border-radius: 5px;
+    background: linear-gradient(to right, var(--gold) var(--kept), #9caf9e var(--kept));
   }
-  .holding-legend small { flex-basis: 100%; font-size: inherit; }
-  .holding-legend span::before { content: ""; display: inline-block; width: 1.05em; height: .33em; margin-inline-end: .35em; border: 1px solid var(--ink); border-radius: 2px; vertical-align: .14em; background: var(--gold); }
-  .holding-legend .returned::before { background: #9caf9e; }
+  .holding-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .holding-sources > div:first-child { border-top: 3px solid var(--gold); }
+  .holding-sources > div:last-child { border-top: 3px solid #9caf9e; }
+  .holding-sources small, .holding-sources b { display: block; }
+  .round-note, #journal-principal { font-size: .88rem; line-height: 1.4; text-wrap: pretty; }
+  #choice.formal-choice .lesson-values:has(#lesson-offer) { display: flex; }
+  .lesson-values output { flex: 1 1 0; font-variant-numeric: tabular-nums; }
+  .lesson-values output :is(small, b) { display: block; line-height: 1.25; }
+  .lesson-values output b { font-size: 1.12em; white-space: nowrap; }
+  #reveal #penalty-equation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    margin-block: 5px;
+  }
+  #reveal #penalty-equation .term { align-content: space-between; gap: 2px; }
+  @media (max-width: 360px) {
+    :scope:not([data-text-size="100"]):lang(en) #reveal #penalty-equation { column-gap: 3px; }
+    :scope:not([data-text-size="100"]):lang(en) #reveal #penalty-equation .term b { white-space: normal; }
+  }
+  #reveal .negative-holding strong { color: #873e38; }
+  #reveal #table-penalty { margin-block: 6px; }
+  #reveal #first-round-other-punishment { margin: 5px auto; max-width: 38ch; }
+  #reveal #first-negative-holdings {
+    width: fit-content;
+    margin: 5px auto 8px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--ink);
+    background: #f2e8d8;
+  }
+  #first-negative-holdings > span { display: block; }
+  #penalty-lineup .deduction-amount { position: relative; overflow: clip; }
+  #penalty-lineup .core-deduction { inset: 0; text-align: center; white-space: nowrap; visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    #penalty-lineup.show-deduction .core-deduction { visibility: visible; }
+    #penalty-lineup.show-deduction .deduction-amount > .coin-amount { opacity: 0; }
+  }
+  #comparison .archive-cost-people .archive-person { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  #comparison .archive-cost-people .archive-portrait { width: min(100%, 88px); margin-inline: auto; }
+  .cost-card-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  #comparison .cost-card-metrics > div {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    align-items: end;
+    border-radius: 5px;
+    background: #f4e6c1;
+    padding: 5px 2px;
+    overflow-wrap: normal;
+  }
+  #comparison .cost-card-metrics > div:last-child { background: #f4e2dc; color: #873e38; }
+  #comparison .cost-card-metrics small { margin: 0; }
+  #comparison .cost-card-metrics strong { color: inherit; }
+  #comparison #records { overflow: visible; }
+  #comparison #records details > div { overflow-x: auto; }
+  #effort-and-reward .thought-lines p { margin-block: .18em; }
+  #effort-and-reward .thought-lines .effort-turn { margin-block-start: .95em; }
+  @media (prefers-reduced-motion: no-preference) {
+    #effort-and-reward .thought-lines p:nth-child(5) { animation-delay: .95s; }
+    #effort-and-reward .thought-lines p:nth-child(6) { animation-delay: 1.2s; }
+    #effort-and-reward > button { animation: curtain-fade .28s ease-out 1.71s both; }
+  }
 
   @media (max-width: 360px) {
     #simulation:lang(zh) h2 { font-size: clamp(1.17rem, 6.1vw, 1.45rem); letter-spacing: normal; }
@@ -1194,9 +1254,6 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
   #result:not(.teaching-result) #balances { margin-block: 2px calc(2px + var(--result-breath)); }
   #result:not(.teaching-result) #balances > div { padding-block: 2px; }
   #result:not(.teaching-result) #balances .round-bar { margin-block: 2px; }
-  #result:not(.teaching-result) .holding-coins { margin-block: calc(3px + var(--result-breath)) 3px; }
-  #result:not(.teaching-result) .holding-legend { margin-block: 3px; }
-  #result:not(.teaching-result) .holding-legend small { font-size: .84rem; color: var(--muted); }
   #result:not(.teaching-result) .holding-equation { margin-block: calc(4px + var(--result-breath)) 4px; }
   #reveal .core-balance { margin-block: 3px; }
   #reveal #penalty-lineup { margin-block: 2px; }

@@ -265,20 +265,26 @@ async function submitPenalty() {
   const hasDeduction = savedState.active.bRounds.at(-1).points.some(row => row.some(Boolean));
   if (hasDeduction) window.gameAudio.coin('deduction');
   await renderSavedGame();
-  if (hasDeduction) byId('penalty-lineup').classList.add('show-deduction');
+  if (hasDeduction && (!mobilePresentation || (!byId('reveal').hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)))
+    byId('penalty-lineup').classList.add('show-deduction');
 }
 
-function renderMobileEquation(id, terms, operator, hasTotal = true) {
+if (mobilePresentation) byId('penalty-lineup').addEventListener('animationend', event => {
+  if (event.animationName === 'coin-loss' && event.target.classList.contains('core-deduction'))
+    event.currentTarget.classList.remove('show-deduction');
+});
+
+function renderMobileEquation(id, terms, operator, { total = true, equals = true } = {}) {
   const equation = byId(id);
   equation.classList.add('mobile-equation');
   const parts = terms.flatMap(([label, value], index) => {
-    const last = hasTotal && index === terms.length - 1;
+    const last = total && index === terms.length - 1;
     const term = document.createElement('span');
     term.className = last ? 'term equals-term' : 'term';
     const amount = document.createElement('b');
     amount.append(displayAmount(value));
     term.append(localText(msg(label)), amount);
-    return index && !last ? [document.createTextNode(operator), term] : [term];
+    return index && (!last || equals) ? [document.createTextNode(last ? '=' : operator), term] : [term];
   });
   equation.replaceChildren(...parts);
 }
@@ -291,8 +297,19 @@ function renderPenaltyResult(settled) {
   const spent = sum(cost), lost = sum(loss);
   byId('table-penalty').replaceChildren(localText(msg('tablePenaltyMath', spent, lost, spent + lost)));
   if (storagePrefix === 'doubleLoss.mobile.') {
-    renderMobileEquation('penalty-equation', [['penaltyBaseTerm', baseIncome[playerIndex]], ['penaltySpendTerm', cost[playerIndex]], ['penaltyLossTerm', loss[playerIndex]]], '−', false);
-    renderMobileEquation('table-penalty', [['penaltySpendTerm', spent], ['penaltyLossTerm', lost], ['penaltyTableTerm', spent + lost]], '+');
+    const personal = [['penaltyBaseTerm', baseIncome[playerIndex]], ['yourSpending', cost[playerIndex]],
+      ['yourPunishmentLoss', loss[playerIndex]]];
+    renderMobileEquation('penalty-equation', personal, '−', { total: false });
+    renderMobileEquation('penalty-detail-equation', [...personal, ['penaltyFinalHolding', balances[playerIndex]]], '−');
+    renderMobileEquation('table-penalty', [['tableSpending', spent], ['tablePunishmentLoss', lost], ['penaltyTableTerm', spent + lost]], '+', { equals: false });
+    byId('penalty-balance').classList.toggle('negative-holding', balances[playerIndex] < 0);
+    const otherPunishment = byId('first-round-other-punishment');
+    const otherPoints = spent - cost[playerIndex];
+    otherPunishment.hidden = session.rounds.length !== 1;
+    otherPunishment.replaceChildren(localText(otherPoints ? msg('otherPunishmentPoints', otherPoints, otherPoints * 4) : msg('noOtherPunishment')));
+    // Derive the first occurrence from the formal rounds, including resumed saves.
+    const firstNegative = session.rounds.findIndex(round => round.balances.some(value => value < 0));
+    byId('first-negative-holdings').hidden = firstNegative !== session.rounds.length - 1;
   }
   const details = byId('penalty-details');
   if (details.open) details.close();
@@ -302,7 +319,17 @@ function renderPenaltyResult(settled) {
     const id = Number(card.dataset.slot);
     const deduction = cost[id] + loss[id];
     card.append(roundValue('journalBalances',cumulative[id]), signedHoldingBar(cumulative[id],domain));
-    card.append(roundValue('roundPenaltyDeduction',deduction));
+    const deductionRow = roundValue('roundPenaltyDeduction', deduction);
+    if (mobilePresentation && deduction) {
+      const amount = deductionRow.querySelector('b');
+      amount.classList.add('deduction-amount');
+      const marker = document.createElement('span');
+      marker.className = 'core-deduction';
+      marker.setAttribute('aria-hidden', 'true');
+      marker.textContent = '−' + deduction;
+      amount.append(marker);
+    }
+    card.append(deductionRow);
   }
   byId('reveal-label').replaceChildren(localText(msg('roundLabel', msg('penaltyStage'), session.rounds.length, roundLimit)));
   const mobile = storagePrefix === 'doubleLoss.mobile.';
@@ -439,7 +466,7 @@ function coreLineup(container, round, balanceLabel) {
     balance.append(localText(msg('caption', msg(balanceLabel), msg('amount', format(round.balances[id])))));
     card.append(corePortrait(id), name, input, balance);
     const deduction = (round.cost?.[id] ?? 0) + (round.loss?.[id] ?? 0);
-    if (deduction) {
+    if (deduction && !mobilePresentation) {
       const marker = document.createElement('span');
       marker.className = 'core-deduction';
       marker.setAttribute('aria-hidden', 'true');

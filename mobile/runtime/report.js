@@ -236,18 +236,19 @@ function renderRecords(stages, stats) {
       const details = document.createElement('details');
       details.id = 'record-details-' + stage + '-' + index;
       const summary = document.createElement('summary');
-      summary.replaceChildren(localText(msg('recordRound', phase, index + 1)));
+      const roundId = archiveRound(stage * roundLimit + index);
+      summary.replaceChildren(localText(mobilePresentation ? msg('selectedLedger', roundId) : msg('recordRound', phase, index + 1)));
       details.append(summary);
       parent.append(details);
       const prefix = 'record-' + stage + '-' + index;
       const metrics = [[msg('contrib'), r.contributions]];
       if (r.points) metrics.push([msg('basePay'), r.baseIncome], [msg('spent'), r.cost], [msg('lost'), r.loss]);
       metrics.push([msg('paid'), r.balances], [msg('roundNet'), r.balances.map(n => n - endowment)]);
-      memberTable(recordBlock(details, prefix), msg('eachRecord'), metrics);
+      memberTable(recordBlock(details, prefix), mobilePresentation ? msg('selectedLedger', roundId) : msg('eachRecord'), metrics);
       const group = document.createElement('p');
       group.replaceChildren(localText(msg('groupRecord', (sum(r.balances) - endowment * allIds.length).toFixed(1), sum(r.cost ?? []), sum(r.cost ?? []))));
       details.append(group);
-      if (r.points) table(recordBlock(details, prefix + '-points'), msg('points'), [msg('giver'), ...displayNames()],
+      if (r.points) table(recordBlock(details, prefix + '-points'), mobilePresentation ? msg('selectedMatrix', roundId) : msg('points'), [msg('giver'), ...displayNames()],
         displayOrder().map(i => [formalNames[i], ...displayOrder().map(j => i === j ? '—' : r.points[i][j])]));
     });
   });
@@ -314,6 +315,7 @@ function archiveOverview() {
   }).join('');
   return `<p class="archive-observation">${archiveText('observed',archiveDelta(...metrics[0][1]),archiveDelta(...metrics[1][1]))} ${archiveText(consumption[1]?'spentNote':'none',consumption[1])}</p>
     <p>${archiveText('aStage')}　 /　 ${archiveText('bStage')}</p><div class="archive-metrics">${measures}</div><small>${archiveText('metricsUnit')}</small>
+    ${mobilePresentation ? `<p class="round-note">${archiveText('roundingNote')}</p>` : ''}
     <div class="decision-actions archive-overview-actions"><button class="secondary" data-try>${archiveText('shortTryRound')}</button></div>`;
 }
 
@@ -331,6 +333,7 @@ function archivePeople() {
     ['hold',s.final],['spent',s.costs],['lost',s.losses],['shareCost',s.costs.map(n=>spending?archiveNumber(100*n/spending)+'%':'—')]
   ];
   return `<div class="archive-switch">${controls}</div><div class="archive-people">${people}</div>
+    ${mobilePresentation ? `<p class="round-note">${archiveText('reportPrincipal')} ${archiveText('roundingNote')}</p>` : ''}
     <details id="archive-accounts"><summary>${archiveText('accounts')}</summary><div class="archive-scroll"><table><thead><tr><th>${archiveText('metric')}</th>${displayOrder().map(i=>'<th>'+archiveName(i)+'</th>').join('')}</tr></thead><tbody>
     ${rows.map(([key,values])=>'<tr><th>'+archiveText(key)+'</th>'+displayOrder().map(i=>values[i]).map(n=>'<td>'+(typeof n==='number'?archiveNumber(n):n)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>${spending?'':'<p>'+archiveText('none')+'</p>'}</details>`;
 }
@@ -338,12 +341,16 @@ function archivePeople() {
 function archiveJournal() {
   const rounds=report.flat(), i=archiveView.round, r=rounds[i];
   const inputs=rounds.map(row=>row.contributions[playerIndex]);
+  const roundId = archiveRound(i);
+  const ledger = mobilePresentation ? archiveText('selectedLedger', roundId) : archiveText('roundLedger');
   return `<p>${archiveText('timelineHint')}</p>${archiveTimeline(inputs,true)}
     <div class="archive-pager"><button data-round="${i-1}" ${i===0?'disabled':''}>${archiveText('prevArchive')}</button><h4>${archiveRound(i)}</h4><button data-round="${i+1}" ${i===11?'disabled':''}>${archiveText('nextArchive')}</button></div>
     <p>${i?archiveText('previousInput',archiveRound(i-1),archiveDelta(inputs[i-1],inputs[i])):archiveText('firstEntry')}</p>
     <div id="archive-round-crew" class="round-lineup"></div><p id="archive-round-total"></p>
-    <details id="archive-round-details"><summary>${archiveText("roundLedger")}</summary><div id="archive-ledger" class="archive-scroll"></div>${r.points?'<div id="archive-matrix" class="archive-scroll"></div><ul id="archive-transfers"></ul>':''}</details>
-    <details id="report-details"><summary>${archiveText('allRecords')}</summary><div id="records" class="archive-scroll"></div></details>`;
+    <details id="archive-round-details"><summary>${ledger}</summary><div id="archive-ledger" class="archive-scroll"></div>${r.points?'<div id="archive-matrix" class="archive-scroll"></div><ul id="archive-transfers"></ul>':''}</details>
+    <details id="report-details"><summary>${archiveText('allRecords')}</summary>${mobilePresentation ? `<button id="locate-record" class="secondary">${archiveText('locateRound', roundId)}</button>
+      <p class="round-note">${archiveText('reportPrincipal')}</p>` : ''}
+      <div id="records" class="archive-scroll"></div></details>`;
 }
 
 function fillArchiveJournal() {
@@ -354,12 +361,13 @@ function fillArchiveJournal() {
   const consumption = sum(r.cost ?? zero) + sum(r.loss ?? zero);
   byId('archive-round-total').replaceChildren(localText(msg('caption',msg('groupNet'),msg('amount',format(net)))));
   if (r.points) byId('archive-round-total').append(' · ',localText(msg('caption',msg('burn'),msg('amount',format(consumption)))));
-  memberTable('archive-ledger',msg('roundLedger'),[
+  const roundId = archiveRound(archiveView.round);
+  memberTable('archive-ledger',mobilePresentation ? msg('selectedLedger', roundId) : msg('roundLedger'),[
     [msg('contrib'),r.contributions],[msg('retainedCoins'),r.contributions.map(n=>endowment-n)],[msg('sharePool'),allIds.map(()=>r.share)],[msg('basePay'),r.baseIncome??r.balances],
     [msg('spent'),r.cost??zero],[msg('lost'),r.loss??zero],[msg('paid'),r.balances],[msg('roundNet'),r.balances.map(n=>n-endowment)]
   ]);
   if(r.points) {
-    table('archive-matrix',msg('matrixTitle'),[msg('giver'),...displayNames()],displayOrder().map(i=>[formalNames[i],...displayOrder().map(j=>i===j?'—':r.points[i][j])]));
+    table('archive-matrix',mobilePresentation ? msg('selectedMatrix', roundId) : msg('matrixTitle'),[msg('giver'),...displayNames()],displayOrder().map(i=>[formalNames[i],...displayOrder().map(j=>i===j?'—':r.points[i][j])]));
     const transfers=byId('archive-transfers');
     const order = displayOrder();
     order.forEach(i=>order.forEach(j=>{
@@ -371,8 +379,22 @@ function fillArchiveJournal() {
     }));
     if(!transfers.children.length)transfers.append(localText(msg('noRound')));
   }
-  byId('report-details').ontoggle=event=>{
-    if(event.currentTarget.open && !byId('records').children.length)renderRecords(report,report.map(reportStats));
+  const details = byId('report-details');
+  const ensureRecords = () => {
+    if (!byId('records').children.length) renderRecords(report, report.map(reportStats));
+  };
+  details.ontoggle = () => { if (details.open) ensureRecords(); };
+  if (mobilePresentation) byId('locate-record').onclick = () => {
+    const selected = archiveView.round;
+    ensureRecords();
+    const record = byId('record-details-' + Math.floor(selected / roundLimit) + '-' + selected % roundLimit);
+    record.open = true;
+    const heading = record.querySelector('summary');
+    const nav = byId('comparison').querySelector('.archive-nav');
+    heading.style.scrollMarginTop = nav.getBoundingClientRect().height + 12 + 'px';
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start', inline: 'nearest' });
+    captureArchiveReading();
   };
 }
 
@@ -386,8 +408,12 @@ function archiveCosts() {
   const cards = displayOrder().map(id => `<div class="archive-person ${id===playerIndex?'mine':''}">
     <div class="archive-portrait"><img alt="" src="assets/group.svg#${colors[roster[id]]}" style="left:-${100*roster[id]}%"></div>
     <div class="archive-person-data"><h4>${archiveName(id)}</h4>
-    <small>${archiveText('spent')} ${stats.costs[id]} · ${archiveText('lost')} ${stats.losses[id]}</small>
-    <strong>${archiveText('roundPenaltyDeduction').replace(language==='zh'?'本轮':'Round ', '')} ${stats.costs[id]+stats.losses[id]}</strong>
+    ${mobilePresentation ? `<div class="cost-card-metrics">
+      <div><small>${archiveText('spendingCard')}</small><strong>${stats.costs[id]}</strong></div>
+      <div><small>${archiveText('lossCard')}</small><strong>${stats.losses[id]}</strong></div>
+    </div><small>${archiveText('totalDeducted')} ${stats.costs[id]+stats.losses[id]}</small>` : `
+      <small>${archiveText('spent')} ${stats.costs[id]} · ${archiveText('lost')} ${stats.losses[id]}</small>
+      <strong>${archiveText('roundPenaltyDeduction').replace(language==='zh'?'本轮':'Round ', '')} ${stats.costs[id]+stats.losses[id]}</strong>`}
     ${stack(stats.costs[id],stats.losses[id],maximum)}</div></div>`).join('');
   const controls = (field, label, ids, names, selected) => `<div class="archive-cost-controls" role="group" aria-label="${archiveText(label)}">
     ${ids.map(id=>`<button class="secondary" data-cost-field="${field}" data-value="${id}" aria-pressed="${id===selected}">${names(id)}</button>`).join('')}</div>`;

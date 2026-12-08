@@ -58,7 +58,15 @@ function renderRoundResult(round, cumulative) {
     coin.style.setProperty('--kept', Math.max(0, Math.min(1, proportion - i)) * 100 + '%');
     return coin;
   });
-  for (const id of ['holding-coins', 'settlement-coins']) byId(id).replaceChildren(...segments());
+  for (const id of ['holding', 'settlement']) {
+    const bar = byId(id + '-coins');
+    if (mobilePresentation) {
+      bar.style.setProperty('--kept', (holding ? retained / holding : 0) * 100 + '%');
+      byId(id + '-sources').replaceChildren(roundValue('holdingKept', retained), roundValue('holdingReturned', round.share));
+    } else {
+      bar.replaceChildren(...segments());
+    }
+  }
   for (const id of ['holding-equation', 'settlement-holding'])
     byId(id).replaceChildren(roundValue('retainedCoins', retained), document.createTextNode('+'),
       roundValue('perShare', round.share), document.createTextNode('='), roundValue('finalAmount', holding));

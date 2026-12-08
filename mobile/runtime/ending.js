@@ -93,8 +93,8 @@ function renderOutcome() {
   byId('outcome-penalty').replaceChildren(bar,breakdown);
   if (storagePrefix === 'doubleLoss.mobile.') {
     breakdown.id = 'outcome-penalty-equation';
-    renderMobileEquation(breakdown.id, [['penaltySpendTerm', spending],
-      ['penaltyLossTerm', loss], ['penaltyTableTerm', total]], '+');
+    renderMobileEquation(breakdown.id, [['tableSpending', spending],
+      ['tablePunishmentLoss', loss], ['penaltyTableTerm', total]], '+');
   }
   const delta = second.overallAverage - first.overallAverage;
   const input = delta === 0 ? msg('flatInput') : msg(delta > 0 ? 'moreInput' : 'lessInput', Math.abs(delta).toFixed(2));
