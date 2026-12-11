@@ -1290,3 +1290,20 @@ html:lang(en) #archive-panel h3, html:lang(en) .core-balance strong {
     :is(#decisions,#net,#archive-ledger,#archive-matrix,#actual-inputs,#actual-points) table { min-width: 16rem; }
   }
 }
+
+.mobile-author-contact .contact-row {
+  display:grid; grid-template-columns:18px minmax(0,1fr) auto; align-items:center;
+  gap:8px; border:1px solid var(--line); border-radius:8px;
+  background:var(--paper); padding:4px 6px 4px 8px;
+}
+.mobile-author-contact .contact-row svg {
+  width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.mobile-author-contact .contact-value {
+  font-size:.95rem; color:var(--ink); overflow-wrap:anywhere; user-select:text;
+}
+.mobile-author-contact .contact-row button { min-width:44px; width:max-content; white-space:nowrap; padding-inline:8px; }
+.mobile-author-contact .contact-status { min-height:1.5em; margin:0; font-size:.875rem; }
+.mobile-author-contact .contact-copy-buffer { position:fixed; inset:0 auto auto 0; width:1px; height:1px; opacity:0; }
+

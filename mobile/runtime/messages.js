@@ -349,6 +349,8 @@ const messages = {
   originalPaper: { zh:'查看原始论文', en:'View original paper' },
   authorContact: { zh:'与作者交流', en:'Contact the Author' },
   authorInvite: { zh:'无论你认同还是反对我的观点，\n都欢迎与我交流。', en:"Whether you agree or disagree with my views, I'd love to hear from you." },
+  authorMobileInvite: { zh:'无论你认同还是反对我的观点，都欢迎与我交流。', en:"Whether you agree or disagree with my views, I'd love to hear from you." },
+  authorContactValue: { zh:'{0}：{1}', en:'{0}: {1}' },
   authorEmail: { zh:'邮箱', en:'Email' },
   authorQQ: { zh:'QQ', en:'QQ' },
   authorCopy: { zh:'复制', en:'Copy' },

@@ -1,4 +1,4 @@
-﻿const endingPages = ['closing', 'simulation', 'reflection', 'final-title', 'author-note', 'about'];
+const endingPages = ['closing', 'simulation', 'reflection', 'final-title', 'author-note', 'about'];
 const answers = [...byId('reflection').querySelectorAll('[data-answer]')];
 let answer = null;
 
@@ -195,9 +195,93 @@ async function restoreEndingView() {
   }
 }
 
-const contactChannels = [];
+const contactChannels = [
+  { label: 'authorEmail', value: '2087497883@qq.com' },
+  { label: 'authorQQ', value: '2087497883' }
+];
+
+function renderMobileAuthorContact(section) {
+  section.className = 'author-contact mobile-author-contact';
+  const heading = document.createElement('h3');
+  heading.append(localText(msg('authorContact')));
+  const invite = document.createElement('p');
+  invite.append(localText(msg('authorMobileInvite')));
+  const status = document.createElement('p');
+  status.className = 'contact-status';
+  status.setAttribute('role', 'status');
+  let statusTimer;
+  section.append(heading, invite);
+  for (const { label, value } of contactChannels) {
+    const email = label === 'authorEmail';
+    const row = document.createElement('div');
+    row.className = 'contact-row';
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(icon.namespaceURI, 'path');
+    path.setAttribute('d', email
+      ? 'M3 5h18v14H3z M3 6l9 7 9-7'
+      : 'M20 11a8 7 0 0 1-8 7H9l-5 3 1-6a7 7 0 1 1 15-4Z M8 11h.1m4 0h.1m4 0h.1');
+    icon.append(path);
+    const address = document.createElement(email ? 'a' : 'span');
+    address.className = 'contact-value';
+    address.textContent = value;
+    if (email) address.href = 'mailto:' + value;
+    localAttribute(address, 'aria-label', msg('authorContactValue', msg(label), value));
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.append(localText(msg('authorCopy')));
+    localAttribute(button, 'aria-label', msg('authorCopyChannel', msg(label)));
+    button.addEventListener('click', async () => {
+      clearTimeout(statusTimer);
+      status.replaceChildren();
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      } catch {
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.readOnly = true;
+        field.className = 'contact-copy-buffer';
+        section.append(field);
+        try {
+          field.select();
+          copied = document.execCommand('copy');
+        } catch {
+          // The visible value stays selectable when both clipboard APIs fail.
+        } finally {
+          field.remove();
+          button.focus({ preventScroll: true });
+        }
+      }
+      clearTimeout(statusTimer);
+      status.replaceChildren(localText(msg(copied ? 'authorCopied' : 'authorManualCopy')));
+      if (copied) {
+        statusTimer = setTimeout(() => status.replaceChildren(), 1800);
+      } else {
+        const selection = window.getSelection();
+        if (selection) {
+          const range = document.createRange();
+          range.selectNodeContents(address);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+      }
+    });
+    row.append(icon, address, button);
+    section.append(row);
+  }
+  section.append(status);
+}
+
 
 for (const section of document.querySelectorAll('[data-author-contact]')) {
+  if (mobilePresentation) {
+    renderMobileAuthorContact(section);
+    continue;
+  }
   section.className = 'author-contact';
   const heading = document.createElement('h3');
   heading.append(localText(msg('authorContact')));
